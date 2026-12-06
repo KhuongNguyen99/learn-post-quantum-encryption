@@ -1,95 +1,124 @@
-const nistIntroduction = {
-  label: 'NIST guide to post-quantum cryptography',
-  url: 'https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography',
-};
+const standard = 'https://csrc.nist.gov/pubs/fips/203/final';
+const quantumGuide = 'https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography';
 
-const mlKemStandard = {
-  label: 'FIPS 203 · ML-KEM',
-  url: 'https://csrc.nist.gov/pubs/fips/203/final',
-};
+function reference(href, label) {
+  return `<a class="rd-reference" href="${href}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
+}
 
-export const readings = [
-  {
-    tab: 'Introduction',
-    title: 'How do two strangers share a secret?',
-    lede: 'Imagine sending a private note over a network where anyone can copy every packet. How do you and the recipient get the same encryption key?',
-    paragraphs: [
-      'A key encapsulation mechanism (KEM) solves that first step. The recipient publishes a public key. The sender uses it to generate a secret and a small packet called a capsule. The recipient opens the capsule with a private key and obtains the same secret.',
-      'ML-KEM is a post-quantum KEM. It runs on ordinary computers and uses a problem involving noisy equations that researchers believe is hard even for quantum computers. With their shared secret, the two people can use a cipher such as AES to protect the note.',
-    ],
-    takeaway: 'The capsule travels across the network. Each side obtains the shared secret locally.',
-    question: 'Which item does the recipient need to keep private?',
-    options: ['The public key', 'The capsule', 'The key that opens the capsule'],
-    correct: 2,
-    feedback: [
-      'The sender needs a copy of the recipient’s public key to make a capsule.',
-      'The sender can transmit the capsule over a public channel.',
-      'Exactly. The recipient uses the private key to recover the same shared secret.',
-    ],
-    sources: [mlKemStandard, nistIntroduction],
-  },
-  {
-    tab: 'Why it matters',
-    title: 'How long must a secret last?',
-    lede: 'A supplier sends a factory a confidential machine design. The transfer lasts a second. The design may be valuable for twenty years.',
-    paragraphs: [
-      'Someone could save the encrypted transfer and its public key exchange today. If a future quantum computer can solve that exchange, the recording could reveal the key needed to read the design. This is called “harvest now, decrypt later.”',
-      'Replacing the factory’s software next year will protect future transfers. It cannot recall copies that someone has already saved. The lifetime of the design matters when choosing how to protect it today.',
-    ],
-    takeaway: 'A future ability to recover keys can put information sent today at risk.',
-    question: 'Which secret has the longest window of exposure in a recorded transfer?',
-    options: ['A code that expires in five minutes', 'A design kept confidential for decades', 'A notice that becomes public tomorrow'],
-    correct: 1,
-    feedback: [
-      'After five minutes, that code loses its value. Consider which secret would still matter years later.',
-      'Yes. A saved copy of the design would still be valuable if its key became recoverable years later.',
-      'Once the notice is public, recovering the same text reveals little. Consider a longer-lived secret.',
-    ],
-    sources: [nistIntroduction],
-  },
-  {
-    tab: 'Current risks',
-    title: 'Where can today’s protection fail?',
-    lede: 'A secure connection can use two kinds of math. A public-key exchange establishes a secret. A symmetric cipher uses it to encrypt the data.',
-    paragraphs: [
-      'RSA relies on the difficulty of factoring a large number. Elliptic-curve Diffie–Hellman relies on the difficulty of working backward from a public point to a secret number. A sufficiently powerful quantum computer running Shor’s algorithm could solve both problems efficiently.',
-      'AES uses a different construction. Shor’s shortcut does not apply to AES. An attacker who recovered the session key from a vulnerable exchange could still use that key to read the AES-encrypted data.',
-    ],
-    takeaway: 'The strength of a session also depends on how the two sides obtained its key.',
-    question: 'A session uses elliptic-curve Diffie–Hellman and AES-256. Which part is exposed to Shor’s algorithm?',
-    options: ['The elliptic-curve key exchange', 'The AES block cipher', 'Both in the same way'],
-    correct: 0,
-    feedback: [
-      'Correct. Shor’s algorithm addresses the discrete logarithm problem behind the exchange.',
-      'AES has no discrete logarithm for Shor’s algorithm to solve. Look at the step that establishes the key.',
-      'The two steps use different mathematical structures. Only the exchange uses an elliptic-curve discrete logarithm.',
-    ],
-    sources: [
-      { label: 'NIST post-quantum FAQ', url: 'https://csrc.nist.gov/projects/post-quantum-cryptography/faqs' },
-      { label: 'Shor’s original paper', url: 'https://doi.org/10.1109/SFCS.1994.365700' },
-    ],
-  },
-  {
-    tab: 'Brief history',
-    title: 'From noisy equations to ML-KEM',
-    lede: 'How did deliberately adding tiny errors become a way to protect a key?',
-    paragraphs: [
-      'In 2005, Oded Regev described a way to build public-key encryption from Learning With Errors. Each public equation contains a small random error. Recovering the hidden values from many such equations becomes difficult at a large enough scale.',
-      'In 2016, NIST invited proposals for quantum-resistant cryptography. It selected CRYSTALS-Kyber in 2022 after public review. In August 2024, NIST published FIPS 203, which defines ML-KEM, a standardized variant of Kyber that uses a structured form of Learning With Errors.',
-    ],
-    takeaway: 'Kyber was the submitted design. FIPS 203 defines the ML-KEM algorithm that grew from it.',
-    question: 'What mathematical idea connects Regev’s work to ML-KEM?',
-    options: ['Factoring very large numbers', 'Sending keys on a quantum network', 'Hiding relationships with small errors'],
-    correct: 2,
-    feedback: [
-      'Factoring is the problem associated with RSA. Regev’s construction starts with noisy equations.',
-      'These algorithms work on ordinary computers. The shared idea is in the equations themselves.',
-      'Yes. ML-KEM uses Module Learning With Errors, a structured relative of Regev’s problem.',
-    ],
-    sources: [
-      { label: 'Regev’s 2005 paper', url: 'https://doi.org/10.1145/1060590.1060603' },
-      { label: 'NIST’s 2022 selection', url: 'https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms' },
-      mlKemStandard,
-    ],
-  },
+function keyExchangeDiagram() {
+  return `<figure class="rd-plate" aria-labelledby="rd-exchange-caption">
+    <figcaption id="rd-exchange-caption">The key exchange</figcaption>
+    <svg class="rd-exchange" viewBox="0 0 520 249" role="img" aria-labelledby="rd-flow-title rd-flow-desc">
+      <title id="rd-flow-title">How Alice and Bob obtain the same secret</title>
+      <desc id="rd-flow-desc">Bob sends his public key left to Alice. Alice creates a shared secret and sends a capsule right to Bob. Bob opens it with his private key. Each computer now holds the same secret.</desc>
+      <defs>
+        <pattern id="rd-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".8" fill="#76afa2" opacity=".26"/>
+        </pattern>
+        <radialGradient id="rd-glow">
+          <stop stop-color="#387d74" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#183034" stop-opacity="0"/>
+        </radialGradient>
+        <symbol id="rd-device" viewBox="0 0 84 66">
+          <path d="M15 8.5 58 2l14 8.5-43 7z" fill="#2b5451" stroke="#84bbad"/>
+          <path d="m15 8.5 14 9V54l-14-9z" fill="#22403f" stroke="#689c91"/>
+          <path d="m29 17.5 43-7V47l-43 7z" fill="#233f40" stroke="#95cebf"/>
+          <path d="m34 22 32-5v22l-32 5z" fill="#142c31" stroke="#597e78"/>
+          <path d="m40 27 5 3-5 5m9-1 8-1.3" fill="none" stroke="#a4e9c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m12 49 14 9 49-8.2-4-2.5M11 53.5l15 9 50-8.5" fill="none" stroke="#4c736e" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="rd-secret" viewBox="0 0 82 32">
+          <rect x="1" y="1" width="80" height="30" rx="7" fill="#213c37" stroke="#739f83"/>
+          <g stroke="#aee2b6" stroke-width="2.7" stroke-linecap="round">
+            <path d="M12 12.5v7m5-9v11m5-6v1m5-6v11m5-8v5m5-6v7m5-8v9m5-6v2m5-6v11m5-8v5m5-6v7m5-8v9"/>
+          </g>
+        </symbol>
+      </defs>
+      <rect width="520" height="249" fill="url(#rd-grid)"/>
+      <ellipse cx="87" cy="112" rx="95" ry="93" fill="url(#rd-glow)"/>
+      <ellipse cx="433" cy="112" rx="95" ry="93" fill="url(#rd-glow)"/>
+      <g class="rd-svg-text" text-anchor="middle">
+        <text x="81" y="34" class="rd-peer">Alice</text>
+        <text x="439" y="34" class="rd-peer">Bob</text>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M385 86H135m9-5-9 5 9 5" stroke="#83cbbb" stroke-width="1.8"/>
+        <path d="M135 137h250m-9-5 9 5-9 5" stroke="#d5ae76" stroke-width="1.8"/>
+        <path d="M81 148v30m358-30v30" stroke="#71908a" stroke-dasharray="2 5"/>
+      </g>
+      <g class="rd-svg-text rd-lane-label" text-anchor="middle">
+        <text x="260" y="73" fill="#a6e6d6">Public key</text>
+        <text x="260" y="124" fill="#f3c98f">Capsule</text>
+      </g>
+      <use href="#rd-device" x="35" y="61" width="92" height="84"/>
+      <use href="#rd-device" x="393" y="61" width="92" height="84"/>
+      <g class="rd-transit rd-key">
+        <rect x="369" y="78" width="21" height="16" rx="4" fill="#1f4441" stroke="#b6f2d7" stroke-width="1.4"/>
+        <circle cx="375" cy="86" r="2" fill="none" stroke="#b6f2d7" stroke-width="1.3"/>
+        <path d="M377 86h7l-1 2" fill="none" stroke="#b6f2d7" stroke-width="1.3"/>
+      </g>
+      <g class="rd-transit rd-capsule">
+        <rect x="132" y="130" width="19" height="14" rx="3" fill="#e7bc80" stroke="#ffdeb0" stroke-width="1.3"/>
+        <path d="m134 133 7.5 5 7.5-5" fill="none" stroke="#554638" stroke-width="1.4"/>
+      </g>
+      <g class="rd-pair">
+        <use href="#rd-secret" x="40" y="180" width="82" height="32"/>
+        <use href="#rd-secret" x="398" y="180" width="82" height="32"/>
+        <path d="M130 196h39m182 0h39" stroke="#5d8071" stroke-dasharray="2 4"/>
+        <text x="260" y="201" text-anchor="middle" class="rd-svg-text rd-match">Same secret</text>
+      </g>
+    </svg>
+    <p class="rd-plate-foot"><i aria-hidden="true"></i>The shared secret stays on each computer.</p>
+  </figure>`;
+}
+
+function openingChapter() {
+  return `<div class="rd-reading rd-opening">
+    ${keyExchangeDiagram()}
+    <section class="rd-explanation" aria-label="How the exchange works">
+      <ol class="rd-steps">
+        <li><h2>Publish a key</h2><p>Bob makes a key pair. He shares the public key with Alice and keeps the private key on his computer.</p></li>
+        <li><h2>Send a capsule</h2><p>Alice uses Bob’s public key to create a secret and a packet called a capsule. She sends the capsule to Bob.</p></li>
+        <li><h2>Use the shared secret</h2><p>Bob opens the capsule with his private key. Both now have the same secret for encrypting and decrypting a message using AES-GCM.</p></li>
+      </ol>
+      <p class="rd-bridge"><strong>Post-quantum cryptography</strong> runs on ordinary computers and is designed to resist quantum attacks. ML-KEM is one way to establish a shared secret using noisy equations.</p>
+      ${reference(standard, 'NIST’s ML-KEM standard')}
+    </section>
+  </div>`;
+}
+
+const milestones = [
+  ['2005', 'A mathematical idea', 'Oded Regev builds encryption from Learning With Errors, a problem about hidden values in noisy equations.'],
+  ['2016', 'An open competition', 'NIST invites proposals for cryptography that could withstand quantum attacks.'],
+  ['2022', 'Kyber is selected', 'After public review, NIST chooses CRYSTALS-Kyber for key establishment.'],
+  ['2024', 'ML-KEM becomes a standard', 'NIST publishes FIPS 203, defining a standardized version of Kyber.']
 ];
+
+function quantumChapter() {
+  const timeline = milestones.map(([year, title, summary]) =>
+    `<li><span class="rd-year">${year}</span><div><h3>${title}</h3><p>${summary}</p></div></li>`
+  ).join('');
+  return `<div class="rd-reading rd-history">
+    <section class="rd-risk-copy">
+      <h2>What happens to old messages?</h2>
+      <p>Someone can record an encrypted transfer and its public key exchange today. If they recover the key years later, they can read the recording. This is called <strong>harvest now, decrypt later</strong>.</p>
+      <h3>Where quantum computers enter</h3>
+      <p>A sufficiently powerful quantum computer running Shor’s algorithm could break RSA and elliptic-curve key exchange. AES uses different math, but anyone who recovers the session key can read the AES-encrypted message.</p>
+      <p>ML-KEM replaces the vulnerable key exchange. Its security relies on noisy equations that researchers believe are hard even for quantum computers.</p>
+      ${reference(quantumGuide, 'NIST’s guide to post-quantum cryptography')}
+    </section>
+    <section class="rd-timeline" aria-labelledby="rd-history-title">
+      <h2 id="rd-history-title">From noisy equations to ML-KEM</h2>
+      <ol>${timeline}</ol>
+      <div class="rd-history-sources">
+        ${reference('https://doi.org/10.1145/1060590.1060603', 'Regev’s paper')}
+        ${reference('https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms', 'NIST’s selection')}
+        ${reference(standard, 'FIPS 203')}
+      </div>
+    </section>
+  </div>`;
+}
+
+export function renderReading(root, chapterIndex) {
+  root.innerHTML = chapterIndex === 0 ? openingChapter() : quantumChapter();
+}

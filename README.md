@@ -1,13 +1,16 @@
 # Cipherlab · Post-quantum encryption
 
-An interactive course about ML-KEM. Start with the introduction, follow four short readings, or explore the five experiments in any order.
+[Open the course on GitHub Pages](https://khuongnguyen99.github.io/learn-post-quantum-encryption/)
 
-- Build a two-dimensional lattice from basis vectors.
-- Add errors to public equations and inspect the resulting values modulo 32.
-- Encrypt a sample bit, predict its decoded value, and check your reasoning.
-- Establish a fresh shared secret with ML-KEM-768 and use AES-256-GCM to encrypt and recover your own message.
+Follow five chapters in order. **Next chapter** advances the lesson, **Back** revisits the previous chapter, and **Contents** opens any chapter directly.
 
-The small lattice and one-bit arithmetic illustrate the ideas behind the construction. The final exchange runs ML-KEM-768 on the learner’s device, simulating both peers. The app saves course progress in local storage. Message text and keys stay in memory.
+1. **Sharing a secret** introduces public keys, capsules and shared secrets.
+2. **The quantum risk** covers vulnerable key exchanges, long-lived data and the history of ML-KEM.
+3. **Lattices and noise** lets you adjust a small example and see how the public values change.
+4. **Hide and recover a bit** follows the same values through encryption and decoding.
+5. **Send a private message** runs a fresh ML-KEM-768 exchange and AES-256-GCM encryption in one action.
+
+The small lattice and one-bit arithmetic illustrate the construction. The final exchange uses the actual algorithm and simulates both peers on the learner’s device. The course remembers the current chapter locally and supports direct chapter links. Message text and keys stay in memory.
 
 ## Run locally
 

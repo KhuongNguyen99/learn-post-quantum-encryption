@@ -4,53 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f9f5">
-  <meta name="description" content="Explore post-quantum encryption through interactive lattice diagrams, noisy equations, and a hands-on ML-KEM key exchange.">
+  <meta name="description" content="Learn post-quantum encryption in five short chapters. Explore lattice diagrams, follow a worked example, and send a message with ML-KEM.">
   <title>Post-quantum encryption · Cipherlab</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/dm-sans-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./readings.css">
   <link rel="stylesheet" href="./lab.css">
 </head>
 <body>
-  <a class="skip" href="#content">Skip to lesson</a>
+  <a class="skip" id="skip-link" href="#chapter-title">Skip to chapter</a>
   <header class="site-header">
-    <div class="bar frame">
-      <a class="brand" href="#studio" aria-label="Cipherlab learning studio"><img src="./assets/mark.svg" alt="" width="37" height="37"><span>Cipherlab</span></a>
-      <nav class="main-nav" aria-label="Course navigation">
-        <a class="header-link current" id="nav-studio" href="#studio">Learning studio</a>
-        <a class="header-link" id="nav-guide" href="#field-guide">Field guide</a>
-      </nav>
-      <div class="tools">
-        <button type="button" class="glossary-link" id="glossary-open"><span class="icon" data-icon="book"></span><span>Glossary</span></button>
-        <span class="divider"></span>
-        <a class="source-link" href="https://github.com/KhuongNguyen99/learn-post-quantum-encryption" aria-label="Source on GitHub" title="Source on GitHub"><span class="icon" data-icon="github"></span></a>
-      </div>
+    <div class="topbar">
+      <a class="brand" href="#chapter-1" aria-label="Cipherlab, first chapter"><img src="./assets/mark.svg" alt="" width="33" height="33"><span>Cipherlab</span></a>
+      <span class="course-name">Post-quantum encryption</span>
+      <details id="contents-menu">
+        <summary><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.1M4 12h.1M4 18h.1" stroke-width="2.8"/></svg>Contents</summary>
+        <nav class="chapter-list" id="chapter-list" aria-label="Course contents"></nav>
+      </details>
     </div>
   </header>
-  <main class="frame" id="content">
-    <header class="course-header" id="studio">
-      <div>
-        <p class="eyebrow course-kicker"><span class="kicker-line"></span>Cryptography <span class="slash">/</span> Interactive course</p>
-        <h1>Post-quantum encryption</h1>
-        <p class="lead">Explore the geometry behind quantum-resistant keys. <button class="intro-link" type="button" data-read="0">Read the introduction <span aria-hidden="true">→</span></button></p>
-      </div>
-      <div class="progress-box" aria-label="Your course progress">
-        <div class="progress-caption"><span>Your progress</span><strong id="progress-number">0 / 9</strong></div>
-        <div class="progress-bars" id="progress-bars" role="progressbar" aria-label="Course activities completed" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"></div>
-      </div>
-    </header>
-    <section class="workspace" aria-label="Interactive encryption workflow">
-      <nav class="steps" id="steps" aria-label="Workflow steps"></nav>
-      <div id="lab"></div>
-    </section>
-    <section class="guide-section" id="field-guide" aria-labelledby="guide-title">
-      <div class="section-heading"><div class="section-title"><span class="guide-symbol icon" data-icon="book-open"></span><h2 id="guide-title">Field guide</h2></div><span class="reading-meta"><span class="guide-rule"></span>4 short reads</span></div>
-      <div class="reading-cards" id="readings"></div>
-    </section>
-    <footer class="site-foot"><span>Cipherlab <span class="dot-sep">/</span> Learning studio</span><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">Based on NIST FIPS 203 <span aria-hidden="true">↗</span></a></footer>
+  <main class="course" id="course">
+    <article aria-labelledby="chapter-title">
+      <header class="chapter-header">
+        <div class="chapter-position"><span id="chapter-count">Chapter 1 of 5</span><span id="chapter-track" aria-hidden="true"></span></div>
+        <h1 id="chapter-title" tabindex="-1">How do two strangers share a secret?</h1>
+        <p id="chapter-lede">Alice wants to send Bob a private message. Anyone between them can copy every packet.</p>
+      </header>
+      <div id="chapter-content"></div>
+    </article>
+    <nav class="pager" aria-label="Chapter navigation">
+      <a id="previous-chapter" class="back" href="#chapter-1" hidden><span aria-hidden="true">←</span> Back</a>
+      <span id="course-status" role="status"></span>
+      <a id="next-chapter" class="next" href="#chapter-2">Next chapter <span aria-hidden="true">→</span></a>
+    </nav>
+    <noscript>Enable JavaScript to read the chapters and use the interactive diagrams.</noscript>
+    <footer class="course-footer">
+      <details id="glossary"><summary>Glossary</summary><dl>
+        <dt>Public key</dt><dd>The key Bob shares so that Alice can create a capsule for him.</dd>
+        <dt>Private key</dt><dd>The key Bob keeps so that he can open Alice’s capsule.</dd>
+        <dt>Capsule</dt><dd>The ciphertext a key encapsulation mechanism sends across the network. Bob uses it to recover the shared secret.</dd>
+        <dt>Basis vector</dt><dd>One of the independent directions whose integer combinations form a lattice.</dd>
+        <dt>Modulo</dt><dd>Arithmetic that wraps around a fixed value. Modulo 32, taking one step beyond 31 brings you back to 0.</dd>
+        <dt>ML-KEM</dt><dd>Module-Lattice-Based Key-Encapsulation Mechanism, the shared-key algorithm defined in NIST FIPS 203.</dd>
+        <dt>AES-GCM</dt><dd>A symmetric encryption scheme that uses a secret key to protect a message and detect changes.</dd>
+      </dl></details>
+      <a class="source" href="https://github.com/KhuongNguyen99/learn-post-quantum-encryption" target="_blank" rel="noopener">Course source ↗</a>
+    </footer>
   </main>
-  <dialog id="reader" aria-labelledby="dialog-title"><div id="dialog-inner"></div></dialog>
-  <noscript>This learning studio uses JavaScript for its interactive diagrams. Enable JavaScript to open the lab.</noscript>
   <script type="module" src="./studio.js"></script>
 </body>
 </html>
