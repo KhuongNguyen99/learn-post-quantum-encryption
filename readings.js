@@ -1,5 +1,4 @@
 const standard = 'https://csrc.nist.gov/pubs/fips/203/final';
-const quantumGuide = 'https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography';
 
 function reference(href, label) {
   return `<a class="rd-reference" href="${href}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
@@ -9,8 +8,8 @@ function keyExchangeDiagram() {
   return `<figure class="rd-plate" aria-labelledby="rd-exchange-caption">
     <figcaption id="rd-exchange-caption">The key exchange</figcaption>
     <svg class="rd-exchange" viewBox="0 0 520 249" role="img" aria-labelledby="rd-flow-title rd-flow-desc">
-      <title id="rd-flow-title">How Alice and Bob obtain the same secret</title>
-      <desc id="rd-flow-desc">Alice is on the left and Bob is on the right. Follow the walkthrough to see what moves between their computers.</desc>
+      <title id="rd-flow-title">How Alice and Bob establish a shared secret</title>
+      <desc id="rd-flow-desc">Alice is on the left and Bob is on the right. Each step shows what they send and what they keep.</desc>
       <defs>
         <pattern id="rd-grid" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r=".8" fill="#76afa2" opacity=".26"/>
@@ -71,10 +70,10 @@ function keyExchangeDiagram() {
 }
 
 const exchangeSteps = [
-  ['Share Bob’s public key', 'Bob makes a key pair. Only Bob holds the private key.'],
-  ['Send Alice’s capsule', 'Alice has Bob’s public key. She uses it to produce a shared secret and a capsule.'],
-  ['Open the capsule', 'The capsule reaches Bob. Alice keeps her copy of the secret on her computer.'],
-  ['Start over', 'Bob uses his private key to recover the same secret. Both can now use it with AES-GCM to protect a message.'],
+  ['Share Bob’s public key', 'Bob makes a public key and a private key. His private key stays on his computer.'],
+  ['Send Alice’s capsule', 'Alice has Bob’s public key. She uses it to produce a shared secret and a packet called a capsule.'],
+  ['Open the capsule', 'The capsule reaches Bob. Alice keeps her copy of the shared secret on her computer.'],
+  ['Start over', 'Bob uses his private key and the capsule to recover the same secret. Alice and Bob now share a key they can use to protect messages.'],
 ];
 
 function openingChapter() {
@@ -84,17 +83,16 @@ function openingChapter() {
       <h2 id="rd-exchange-heading">Walk through the exchange</h2>
       <p data-exchange-feedback role="status">${exchangeSteps[0][1]}</p>
       <button type="button" class="rd-action" data-exchange-next>${exchangeSteps[0][0]}</button>
-      <p class="rd-bridge">ML-KEM runs on ordinary computers and is designed to resist quantum attacks. A real connection also needs a way for Alice to verify Bob’s public key.</p>
-      ${reference(standard, 'NIST’s ML-KEM standard')}
+      <p class="rd-bridge">ML-KEM runs on ordinary computers and is designed to resist quantum attacks. In a real connection, Alice also needs to verify that the public key belongs to Bob.</p>
     </section>
   </div>`;
 }
 
 const milestones = [
-  ['2005', 'A mathematical idea', 'Oded Regev builds encryption from Learning With Errors, a problem about hidden values in noisy equations.'],
-  ['2016', 'An open competition', 'NIST invites proposals for cryptography that could withstand quantum attacks.'],
+  ['2005', 'Learning With Errors', 'Oded Regev uses noisy equations to build an encryption scheme.'],
+  ['2016', 'NIST asks for proposals', 'NIST invites designs for cryptography that could withstand quantum attacks.'],
   ['2022', 'Kyber is selected', 'After public review, NIST chooses CRYSTALS-Kyber for key establishment.'],
-  ['2024', 'ML-KEM becomes a standard', 'NIST publishes FIPS 203, defining a standardized version of Kyber.']
+  ['2024', 'ML-KEM becomes a standard', 'NIST publishes FIPS 203, which defines ML-KEM. It is based on Kyber.']
 ];
 
 function quantumChapter() {
@@ -103,14 +101,13 @@ function quantumChapter() {
   ).join('');
   return `<div class="rd-reading rd-history">
     <section class="rd-risk-copy">
-      <h2>A recording can stay useful for years</h2>
-      <p>Someone can record an encrypted transfer today and read it years later if they recover its session key. This is called <strong>harvest now, decrypt later</strong>.</p>
-      <p>A powerful enough quantum computer running Shor’s algorithm could break classical methods such as RSA and elliptic-curve key exchange. ML-KEM uses a different problem involving noisy equations.</p>
-      ${reference(quantumGuide, 'NIST’s guide to post-quantum cryptography')}
+      <h2>How long must a message stay secret?</h2>
+      <p>Someone can save an encrypted message and the key exchange that went with it. If they recover the session key later, they can read the saved message. This is called <strong>harvest now, decrypt later</strong>.</p>
+      <p>A future quantum computer powerful enough to run Shor’s algorithm at scale could break older methods such as RSA and elliptic-curve key exchange. To assess the risk of a recording, start with how long its contents need to stay confidential.</p>
     </section>
     <section class="rd-activity rd-scenario" aria-labelledby="rd-risk-question">
       <h2 id="rd-risk-question">Which recording matters in ten years?</h2>
-      <p>Both transfers use the same older key exchange. Pick the one that still needs protection in ten years.</p>
+      <p>Both messages use the same older key exchange. Pick the one whose contents must still be secret in ten years.</p>
       <div class="rd-options" role="group" aria-labelledby="rd-risk-question">
         <button type="button" class="rd-action" data-risk-choice="schedule" aria-pressed="false">A draft schedule going public tomorrow</button>
         <button type="button" class="rd-action" data-risk-choice="design" aria-pressed="false">A machine design kept secret for twenty years</button>
@@ -152,8 +149,8 @@ export function renderReading(root, chapterIndex) {
     choice.addEventListener('click', () => {
       choices.forEach(other => other.setAttribute('aria-pressed', String(other === choice)));
       feedback.textContent = choice.dataset.riskChoice === 'design'
-        ? 'Yes. A recording could expose the design while it is still confidential.'
-        : 'The schedule will be public by then. The machine design still needs protection.';
+        ? 'The design is meant to stay confidential for twenty years. Recovering the key after ten years could still expose it.'
+        : 'The schedule goes public tomorrow. Ten years later, its contents are already public.';
     });
   }
 }

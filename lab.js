@@ -108,7 +108,7 @@ const slider = (id, attribute, label, min, max, value) => `<label class="cl-slid
 function chapterContents(chapter, state, id) {
   if (chapter === 2) {
     return `<figure class="cl-plate">${latticeDrawing(id)}${legend([['mint','Exact lattice point'],['gold','Noisy public point']])}</figure>
-      <div class="cl-panel"><h2>Change the error</h2><p>Keep the step count fixed. Move the error slider and watch which coordinate changes.</p>
+      <div class="cl-panel"><h2>Change the error</h2><p>Leave the step count where it is and set the error to −1. Predict the public point at +1, then move the slider to check both coordinates.</p>
       ${slider(id,'secret','Steps along the second basis',1,3,state.coefficient)}
       ${slider(id,'noise','Error in the first coordinate',-2,2,state.noise)}
       <p class="cl-formula" data-lab-equation aria-live="polite"></p>
@@ -116,18 +116,18 @@ function chapterContents(chapter, state, id) {
   }
   if (chapter === 3) {
     return `<figure class="cl-plate">${dialDrawing()}${legend([['mint','Closer to 0 → bit 0'],['gold','Closer to 16 → bit 1']])}</figure>
-      <div class="cl-panel"><h2>Predict the needle’s move</h2><p>Set Alice’s bit to 0. Will the needle move a quarter turn or a half turn when you select 1? Try it on the dial, where 31 wraps back to 0.</p>
+      <div class="cl-panel"><h2>Find the closest marker</h2><p>Pick a bit. Count the steps from the needle to 0 and to 16, taking the shorter route each time. After 31 comes 0. Check your choice against Nearest center.</p>
       <div class="cl-bits" role="group" aria-label="Alice’s bit"><button type="button" data-lab-bit="0">0</button><button type="button" data-lab-bit="1">1</button></div>
       <dl class="cl-math-steps"><div><dt>Alice sends the row sum <i>u</i> = (13, 9) and the encoded value <i>v</i>.</dt><dd data-lab-wrap></dd></div><div><dt>Bob subtracts the exact sum using his secret.</dt><dd data-lab-unwrap></dd></div></dl>
       <p data-lab-decode aria-live="polite"></p><p class="cl-model-note">Alice adds 16 to encode 1. This toy model hides one bit. ML-KEM works with a much larger system of noisy equations.</p></div>`;
   }
   return `<figure class="cl-plate">${channelDrawing(id)}<figcaption class="cl-channel-status" data-lab-status aria-live="polite"></figcaption></figure>
-    <div class="cl-panel"><h2>Watch Bob open a message</h2><p>Send the sample below or type a short test message. Compare the encrypted preview with what Bob reads.</p>
+    <div class="cl-panel"><h2>Watch Bob open a message</h2><p>Send the sample and follow the arrow from Alice to Bob. Which item helps Bob recover the shared secret? Which one becomes the text he reads?</p>
     <form class="cl-form"><label for="${id}-draft">Your message</label>
     <textarea data-lab-message id="${id}-draft" maxlength="240" rows="2" placeholder="Write a short message"></textarea>
     <button type="submit" class="cl-send" data-lab-send>Send message <span aria-hidden="true">→</span></button></form>
     <div class="cl-receipt" data-lab-receipt hidden><div><strong>Encrypted preview</strong><code data-lab-cipher></code></div><div data-lab-opened-row><strong>Bob reads</strong><p data-lab-opened></p></div></div>
-    <p class="cl-encryption-note">ML-KEM-768 establishes a shared key. AES-GCM uses it to encrypt the message. Both peers run in this browser, and each send starts with fresh keys.</p></div>`;
+    <p class="cl-encryption-note">Bob uses the ML-KEM-768 capsule with his private key to recover the shared secret. AES-GCM uses that secret to turn the message into ciphertext. Both peers run in this browser with fresh keys on each send.</p></div>`;
 }
 
 export function createChapterLab() {

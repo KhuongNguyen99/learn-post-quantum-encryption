@@ -1,79 +1,86 @@
 import { createChapterLab } from './lab.js';
 import { renderReading } from './readings.js';
 
+const fips203 = 'https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf';
+
 const chapters = [
   {
     name: 'Sharing a secret',
     title: 'How do two strangers share a secret?',
-    lede: 'Follow Alice and Bob’s exchange. See what they send and what each computer keeps.',
+    lede: 'Trace what Alice and Bob send and what each keeps secret.',
     minutes: 3,
+    source: [`${fips203}#page=21`, 'The key exchange diagram in FIPS 203'],
     check: {
-      question: 'What crosses the network during the key exchange?',
+      question: 'You recorded the key exchange before Alice sent her message. Which two things are in the recording?',
       correct: 1,
       choices: [
-        ['Bob’s private key and Alice’s capsule', 'Bob keeps the private key on his computer. Which of his keys does he share?'],
-        ['Bob’s public key and Alice’s capsule', 'Right. Bob shares his public key and Alice sends the capsule. Both computers derive the same secret locally.'],
-        ['The shared secret', 'The shared secret stays on each computer. Look for the two items that move between them.'],
+        ['Bob’s private key and Alice’s capsule', 'Bob keeps his private key to open the capsule. Think about what he sends Alice first.'],
+        ['Bob’s public key and Alice’s capsule', 'Right. Bob sends the public key, then Alice sends the capsule. Each computer ends up with a copy of the same secret.'],
+        ['Bob’s public key and Alice’s secret', 'Alice creates two things with the public key. Which one does she send Bob?'],
       ],
     },
   },
   {
     name: 'The quantum risk',
     title: 'Why change the lock?',
-    lede: 'Decide which messages still need protection years after someone records their encrypted traffic.',
+    lede: 'Decide when a recording of encrypted traffic can still do harm years later.',
     minutes: 3,
+    source: ['https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography', 'NIST’s guide to post-quantum cryptography'],
     check: {
-      question: 'Someone records an encrypted message and later recovers its session key. What can they read?',
+      question: 'Someone records an encrypted file. Years later, they recover the session key for that transfer. What can they read?',
       correct: 0,
       choices: [
-        ['The recorded message protected by that key', 'Right. A recording can outlast the security of the key exchange. The recovered key can open that recorded message.'],
-        ['Only messages sent after they recover the key', 'The recording still contains the encrypted message. Think about what the recovered key can unlock.'],
-        ['Nothing, because the message used AES-GCM', 'AES-GCM depends on the key staying secret. What happens once someone has that key and the recorded ciphertext?'],
+        ['The recorded file from that session', 'Right. They can use that key on the recorded ciphertext, even years after the transfer ended.'],
+        ['Any recorded file from other sessions', 'One recovered session key applies to the data protected by that key. Which file was sent in this session?'],
+        ['Only files sent after key recovery', 'They already have the ciphertext from the original transfer. What can they do with it now that they have its key?'],
       ],
     },
   },
   {
     name: 'Lattices and noise',
     title: 'Lattices and noise',
-    lede: 'A lattice is a grid you can trace by taking whole steps along a set of arrows. Explore how a small error shifts a public point.',
+    lede: 'Take whole steps along two arrows to reach a lattice point. Then see what changes when you add a little error.',
     minutes: 3,
+    source: [`${fips203}#page=37`, 'Noisy public values in FIPS 203 §5.1'],
     check: {
-      question: 'Keep the step count fixed and increase the first-coordinate error by 1. What changes?',
+      question: 'The public point is (11, 12). Keep the step count fixed and add 1 to the first-coordinate error. Where does the point land?',
       correct: 2,
       choices: [
-        ['The exact lattice point moves', 'The step count locates the exact point. Keep it fixed and watch the noisy public point.'],
-        ['Only the public point’s second coordinate', 'The second-coordinate error stays at +1. Try the error slider and compare the first coordinates.'],
-        ['Only the public point’s first coordinate', 'Right. The error slider moves the public point horizontally. The exact point and the second coordinate stay put.'],
+        ['At (11, 13)', 'The first coordinate is x. The slider changes x while y stays at 12.'],
+        ['At (12, 13)', 'You moved too far. The first-coordinate error changes only one number in the pair.'],
+        ['At (12, 12)', 'Right. Add 1 to 11 and keep y at 12. The step count still locates the same exact point.'],
       ],
     },
   },
   {
     name: 'Hide and recover a bit',
     title: 'Hide and recover a bit',
-    lede: 'Predict what happens when Alice switches from 0 to 1. Then use the dial to see how Bob reads her bit.',
+    lede: 'Watch what changes when Alice switches from 0 to 1. Use the closest mark on the dial to read her bit.',
     minutes: 4,
+    source: [`${fips203}#page=40`, 'Decoding in FIPS 203 §5.3'],
     check: {
-      question: 'How far does the needle move when Alice switches from 0 to 1 with the noise fixed?',
+      question: 'After Bob subtracts his exact sum, the needle lands at 31. Which bit does he read?',
       correct: 1,
       choices: [
-        ['One position', 'Alice changes one bit, but she encodes it with a larger offset. Compare both positions on the dial.'],
-        ['Half a turn, or 16 positions', 'Right. Encoding 1 adds 16 on a dial with 32 positions. The noise stays the same.'],
-        ['A full turn, or 32 positions', 'A full turn would wrap back to the starting position. Compare where the two bits land.'],
+        ['Bit 1, closer to 16', 'Read the numbers as positions on a circle. What mark is one step past 31?'],
+        ['Bit 0, closer to 0', 'Right. On this dial, the position after 31 is 0. That makes 31 one step away from the 0 mark.'],
+        ['Neither, because the result shifted', 'A little noise can move the needle off a mark. Bob reads the bit at the closer mark.'],
       ],
     },
   },
   {
     name: 'Send a private message',
     title: 'Send a private message',
-    lede: 'Send a sample message, then compare the encrypted bytes with the text Bob opens.',
+    lede: 'Send a test message. See how Alice and Bob agree on a key and use it to protect the text.',
     minutes: 3,
+    source: ['https://csrc.nist.gov/pubs/sp/800/38/d/final', 'How GCM protects messages in NIST SP 800-38D'],
     check: {
-      question: 'Which part encrypts the message text?',
+      question: 'Bob has recovered the shared key. Which pair belongs to the AES-GCM step?',
       correct: 0,
       choices: [
-        ['AES-GCM, using the shared key from ML-KEM', 'Right. ML-KEM establishes the shared secret. AES-GCM uses it to encrypt and authenticate the message.'],
-        ['ML-KEM, using Bob’s public key directly on the text', 'ML-KEM creates a shared secret and a capsule. Look for the separate step that takes the text as input.'],
-        ['The capsule, which contains the message text', 'The capsule helps Bob derive the shared secret. The encrypted text travels alongside it.'],
+        ['The encrypted message and shared key', 'Right. AES-GCM uses the shared key to open the message and detect changes. Bob used the capsule in the earlier ML-KEM step.'],
+        ['The capsule and Bob’s private key', 'That pair belongs to ML-KEM. What does Bob use once he has the shared key?'],
+        ['The encrypted message and public key', 'AES-GCM uses a symmetric key. Alice and Bob need a copy of the same secret to use it.'],
       ],
     },
   },
@@ -118,10 +125,13 @@ const status = document.getElementById('course-status');
 const contents = document.getElementById('contents-menu');
 const list = document.getElementById('chapter-list');
 const track = document.getElementById('chapter-track');
+const source = document.getElementById('chapter-source');
 const checkpoint = document.getElementById('checkpoint');
 const question = document.getElementById('checkpoint-question');
 const options = document.getElementById('checkpoint-options');
 const feedback = document.getElementById('checkpoint-feedback');
+const reveal = document.getElementById('checkpoint-reveal');
+const review = document.getElementById('checkpoint-review');
 const lastChapter = chapters.length - 1;
 let current = -1;
 
@@ -181,6 +191,7 @@ function updateProgress() {
 function clearFeedback() {
   feedback.textContent = '';
   delete feedback.dataset.result;
+  review.hidden = true;
 }
 
 function showCheckpoint(check) {
@@ -197,6 +208,7 @@ function showCheckpoint(check) {
     options.append(label);
   });
   clearFeedback();
+  reveal.open = false;
   checkpoint.hidden = false;
 }
 
@@ -219,6 +231,8 @@ function showChapter(index, moveFocus) {
   if (index < 2) renderReading(chapterContent, index);
   else lab.mount(chapterContent, index);
   showCheckpoint(chapter.check);
+  [source.href, source.textContent] = chapter.source;
+  source.hidden = false;
   Array.from(list.children).forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -243,6 +257,7 @@ checkpoint.addEventListener('submit', event => {
   const passed = index === correct;
   feedback.dataset.result = passed ? 'correct' : 'retry';
   feedback.textContent = (passed ? '' : 'Try again. ') + choices[index][1];
+  review.hidden = !passed;
   if (!passed || progress.checked.has(current)) return;
   progress.checked.add(current);
   save();

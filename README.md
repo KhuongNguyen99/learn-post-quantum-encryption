@@ -2,7 +2,7 @@
 
 [Open the course on GitHub Pages](https://khuongnguyen99.github.io/learn-post-quantum-encryption/)
 
-Work through five sessions of about three to four minutes each. Try the activity, then answer one question under **Quick check**. If you miss it, use the feedback and try again. **Next session** moves on whenever you’re ready, and **Contents** lets you return to any session.
+Work through five sessions of about three to four minutes each. Try the activity, then answer the **Quick check** from memory before revealing the choices. If you miss it, read the hint and try again. Come back the next day and redo the check before reopening the activity.
 
 1. **Sharing a secret.** Step through Alice and Bob’s key exchange.
 2. **The quantum risk.** Pick the information that still needs protection years from now.
@@ -11,6 +11,8 @@ Work through five sessions of about three to four minutes each. Try the activity
 5. **Send a private message.** Compare the encrypted bytes with the message Bob opens.
 
 The small lattice and one-bit arithmetic illustrate the construction. The final session runs ML-KEM-768 and AES-256-GCM, with both peers simulated on your device. The course remembers your current session and which checks you’ve passed. Existing chapter links and saved positions still work. Message text and keys stay in memory.
+
+If an answer still puzzles you, give your AI tutor the session title and explain how you got there. Ask for a hint or a new example.
 
 ## Run locally
 
@@ -28,6 +30,7 @@ Select **Deploy from a branch**, then **main** and **/ (root)** in the repositor
 
 ## References and licenses
 
-- [NIST FIPS 203, the ML-KEM standard](https://csrc.nist.gov/pubs/fips/203/final)
+- [Course goals](./MISSION.md)
+- [Reading guide and primary sources](./RESOURCES.md)
 - [Vendored cryptography modules and licenses](./vendor/NOTICE.md)
 - [DM Sans font license](./assets/FONT-LICENSE.txt)
