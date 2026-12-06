@@ -1,13 +1,14 @@
 import { ml_kem768 } from './vendor/post-quantum/ml-kem.js';
 
-// Simulate two peers on one device. Only the capsule crosses between them.
-export function exchange() {
-  const { publicKey, secretKey } = ml_kem768.keygen();
-  try {
-    const { sharedSecret: senderSecret, cipherText: kemCiphertext } = ml_kem768.encapsulate(publicKey);
-    const receiverSecret = ml_kem768.decapsulate(kemCiphertext, secretKey);
-    return { senderSecret, receiverSecret, kemCiphertext };
-  } finally {
-    secretKey.fill(0);
-  }
+export function generateKeyPair() {
+  return ml_kem768.keygen();
+}
+
+export function encapsulate(publicKey) {
+  const { sharedSecret, cipherText } = ml_kem768.encapsulate(publicKey);
+  return { senderSecret: sharedSecret, kemCiphertext: cipherText };
+}
+
+export function decapsulate(ciphertext, privateKey) {
+  return ml_kem768.decapsulate(ciphertext, privateKey);
 }

@@ -1,4 +1,4 @@
-import { exchange } from './exchange.js';
+import { generateKeyPair, encapsulate, decapsulate } from './exchange.js';
 
 // Integer arithmetic for a deliberately small LWE public-key encryption example.
 // ML-KEM's polynomial arithmetic, compression, hashes and ciphertext check are
@@ -18,9 +18,9 @@ const legends = [
   [['basis', 'Exact value'], ['selected', 'Public value']],
   [['basis', 'Public rows'], ['selected', 'Ciphertext']],
   [['basis', 'Bit 0'], ['selected', 'Bit 1']],
-  [['basis', 'Shared key'], ['selected', 'Encrypted message']]
+  [['basis', 'Public key'], ['selected', 'Sealed packet']]
 ];
-const teal = '#78e7d2', gold = '#f4c176', muted = '#9ab4bc';
+const teal = '#78e7d2', gold = '#f4c176';
 const arrow = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const icon = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></g></svg>';
 const resetIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7.1M4 4.5V10h5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -31,7 +31,7 @@ const ink = (x, y, label, options='') => '<text x="'+x+'" y="'+y+'" '+options+'>
 const line = (a,b,attrs='') => '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" '+attrs+'/>';
 const dot = (p,r,attrs='') => '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" '+attrs+'/>';
 const round = n => Math.round(n * 100) / 100;
-const defaults = () => ({a:2, b:1, noise:1, bit:1, mask:2, guess:null, message:'Meet me at the lattice.', phase:'ready', exchange:null, packet:null, opened:'', error:''});
+const defaults = () => ({a:2, b:1, noise:1, bit:1, mask:2, guess:null, message:'Meet me at the lattice.', phase:'ready', pair:null, exchange:null, recovered:null, packet:null, opened:'', error:''});
 
 function values(state) {
   const r = masks[state.mask];
@@ -47,7 +47,7 @@ function fieldDefs(id) {
   return '<defs><pattern id="'+id+'-paper" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".65" fill="#89c4bc" opacity=".18"/></pattern><radialGradient id="'+id+'-haze"><stop stop-color="#21504d" stop-opacity=".30"/><stop offset="1" stop-color="#10232b" stop-opacity="0"/></radialGradient><radialGradient id="'+id+'-point"><stop stop-color="#8af5da" stop-opacity=".34"/><stop offset="1" stop-color="#8af5da" stop-opacity="0"/></radialGradient><radialGradient id="'+id+'-gold"><stop stop-color="#f3bb6e" stop-opacity=".47"/><stop offset="1" stop-color="#f3bb6e" stop-opacity="0"/></radialGradient><marker id="'+id+'-tip" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 6.5 3.5 0 7 1.8 3.5Z" fill="'+teal+'"/></marker></defs>';
 }
 
-function lattice(state, id) {
+function lattice(state, id, previous) {
   const {a,b} = state;
   // A projective transform of a planar lattice onto the drawing surface.
   function p(i,j) {
@@ -76,9 +76,12 @@ function lattice(state, id) {
     dot(origin,4,'fill="#d0ffec" stroke="#203b3c" stroke-width="1.5"');
   if(a!==0||b!==0) drawing+=ink(origin[0]-11,origin[1]+16,'O','class="ql-origin"');
   const tagX=chosen[0]>475?chosen[0]-83:chosen[0]+17, tagY=chosen[1]<50?chosen[1]+14:chosen[1]-32;
-  drawing+=dot(chosen,22,'fill="url(#'+id+'-gold)"')+dot(chosen,10,'fill="none" stroke="'+gold+'" opacity=".45"')+dot(chosen,4.7,'fill="#ffcf84"')+
+  const before = previous ? p(previous.a,previous.b) : chosen;
+  const move = before[0]!==chosen[0] || before[1]!==chosen[1];
+  drawing+='<g>'+(move?'<animateTransform attributeName="transform" type="translate" from="'+(before[0]-chosen[0])+' '+(before[1]-chosen[1])+'" to="0 0" dur="0.27s" calcMode="spline" keySplines=".22 .7 .4 1" keyTimes="0;1"/>':'')+
+    dot(chosen,22,'fill="url(#'+id+'-gold)"')+dot(chosen,10,'fill="none" stroke="'+gold+'" opacity=".45"')+dot(chosen,4.7,'fill="#ffcf84"')+
     '<path d="M'+chosen.join(' ')+' L'+(tagX+8)+' '+(tagY+14)+'" stroke="'+gold+'" opacity=".62"/><rect x="'+tagX+'" y="'+tagY+'" width="64" height="24" rx="4" stroke="#806d4a" fill="#283235"/>'+
-    ink(tagX+32,tagY+16,'('+a+', '+b+')','text-anchor="middle" class="ql-callout"');
+    ink(tagX+32,tagY+16,'('+a+', '+b+')','text-anchor="middle" class="ql-callout"')+'</g>';
   return drawing;
 }
 
@@ -135,21 +138,35 @@ function dial(state) {
 }
 
 function channel(state) {
-  const encrypted=!!state.packet, opened=state.phase==='opened';
-  const exchange=state.exchange;
-  const key=exchange ? shortHex(exchange.send).slice(0,8)+'…' : '········';
+  const pair=state.pair, sent=state.exchange, received=state.recovered;
   let d='';
-  for (const [x,name] of [[112,'Alice'],[489,'Bob']]) {
-    d+=dot([x,99],35,'fill="#193339" stroke="#395b5e"')+
-      '<g stroke="#8ad6c7" fill="none" stroke-width="2.1"><circle cx="'+x+'" cy="90" r="7"/><path d="M'+(x-13)+' 113c0-16 26-16 26 0"/></g>'+
-      ink(x,155,name,'text-anchor="middle" class="ql-equation"')+ink(x,181,key,'text-anchor="middle" class="ql-value"');
+  for (const [x,name,key] of [[104,'Alice',sent?.senderSecret],[496,'Bob',received]]) {
+    d+=dot([x,92],33,'fill="#193339" stroke="#395b5e"')+
+      '<g stroke="#8ad6c7" fill="none" stroke-width="2.1"><circle cx="'+x+'" cy="83" r="7"/><path d="M'+(x-13)+' 106c0-16 26-16 26 0"/></g>'+
+      ink(x,148,name,'text-anchor="middle" class="ql-equation"')+
+      ink(x,170,key?'Secret '+shortHex(key).slice(0,8)+'…':'Awaiting secret','text-anchor="middle" class="ql-small"');
   }
-  d+=line([154,99],[447,99],'stroke="#709a93" stroke-width="1.2" stroke-dasharray="5 6" class="'+(encrypted?'ql-stream':'')+'"')+
-    ink(300,76,encrypted?'KEM capsule · 1088 B':'ML-KEM-768','class="ql-small" text-anchor="middle"')+
-    '<rect x="44" y="214" width="512" height="65" rx="8" fill="#172a31" stroke="#395053"/>'+
-    ink(62,238,opened?'RECOVERED MESSAGE':encrypted?'AES-GCM CIPHERTEXT':'MESSAGE TO SEND','class="ql-small-gold"')+
-    ink(62,262,opened?escapeHTML(trimText(state.opened)):encrypted?shortHex(state.packet.ct)+'…  ·  '+state.packet.ct.byteLength+' B':escapeHTML(trimText(state.message)),'class="ql-value-bright"');
-  if(encrypted)d+='<g class="ql-packet"><rect x="289" y="91" width="21" height="15" rx="2" fill="'+gold+'"/><path d="m290 93 10 7 9-7" fill="none" stroke="#54452f" stroke-width="1.2"/></g>';
+  const lane=(y,color,left,active,label)=>{
+    const start=left?453:147, end=left?147:453;
+    const alpha=active?'1':'.3';
+    return '<g opacity="'+alpha+'">'+line([start,y],[end,y],'stroke="'+color+'" stroke-width="1.6" stroke-dasharray="5 5"')+
+      '<path d="M'+(end+(left?7:-7))+' '+(y-4)+'l'+(left?-7:7)+' 4 '+(left?7:-7)+' 4" fill="none" stroke="'+color+'" stroke-width="2"/>'+
+      ink(300,y-10,label,'text-anchor="middle" class="ql-small"')+'</g>';
+  };
+  d+=lane(65,teal,true,!!pair,'Bob’s public key')+lane(122,gold,false,!!sent,'Capsule + sealed message');
+  if(pair && !sent)d+='<g class="ql-key-packet">'+dot([300,65],5,'fill="'+teal+'"')+'</g>';
+  if(sent)d+='<g class="ql-packet"><rect x="289" y="114" width="21" height="15" rx="2" fill="'+gold+'"/><path d="m290 116 10 7 9-7" fill="none" stroke="#54452f" stroke-width="1.2"/></g>';
+  d+='<rect x="33" y="194" width="534" height="112" rx="8" fill="#172a31" stroke="#395053"/>';
+  const rows = [
+    ['PUBLIC KEY',pair ? shortHex(pair.publicKey)+'…   '+pair.publicKey.length+' B' : 'Generated by Bob'],
+    ['KEM CAPSULE',sent ? shortHex(sent.kemCiphertext)+'…   '+sent.kemCiphertext.length+' B' : 'Created by Alice'],
+    ['AES-GCM',state.packet ? shortHex(state.packet.ct)+'…   '+state.packet.ct.byteLength+' B' : 'Waiting for shared key'],
+    [received?'OPENED':'MESSAGE',trimText(received?state.opened:state.message)]
+  ];
+  rows.forEach(([label,value],i)=>{
+    d+=ink(49,217+i*24,label,'class="ql-small-gold"')+
+       ink(181,217+i*24,escapeHTML(value),'class="ql-value-bright"');
+  });
   return d;
 }
 function trimText(message) {
@@ -167,7 +184,7 @@ function choices(name,label,labels,selected) {
 }
 function controls(stage,state,id) {
   switch(stage) {
-    case 0:return slider('a','Steps along <i>b</i>₁',-2,2,state.a)+slider('b','Steps along <i>b</i>₂',-2,2,state.b);
+    case 0:return slider('a','Steps along <i>b</i>₁',-3,3,state.a)+slider('b','Steps along <i>b</i>₂',-2,2,state.b);
     case 1:return slider('noise','First row error <i>e</i>₁',-2,2,state.noise)+'<p class="ql-note">The second error stays at +1. All arithmetic wraps from 31 back to 0.</p>';
     case 2:return choices('mask','Use public rows',['Row 1','Row 2','Both'],state.mask)+choices('bit','Alice’s hidden bit',['0','1'],state.bit);
     case 3:return choices('guess','Predict Bob’s bit',['0','1'],state.guess)+'<p class="ql-note">Read the dial like a clock. Choose the nearer center, 0 or 16.</p>';
@@ -181,14 +198,10 @@ function feedback(stage,state) {
     case 1:return 'Public values t = '+pairText(t);
     case 2:return 'Send u = '+pairText(u)+' and v = '+v+'.';
     case 3:return state.guess===null?'Residue = '+residue+' mod 32':state.guess===state.bit?'Correct. '+residue+' is closer to '+(state.bit*16)+' on the dial.':'Try again. Count the shortest path around the circle.';
-    case 4:return state.error || (state.phase==='opened'?'Bob reads “'+state.opened+'”':state.phase==='sealed'?'The ciphertext is ready for Bob.':state.phase==='working'?'Computing in your browser…':'');
+    case 4:return state.error || (state.phase==='opened'?'Bob reads “'+state.opened+'”':state.phase==='sealed'?'The ciphertext is ready for Bob.':state.phase==='working'?'Computing in your browser…':state.phase==='keys'?'Bob shares his public key with Alice.':'');
   }
 }
 
-function keyExchange() {
-  const {senderSecret, receiverSecret} = exchange();
-  return {send:senderSecret, receive:receiverSecret, mode:'Live ML-KEM-768 exchange · AES-256-GCM'};
-}
 const detail = [
   '',
   'This toy public key is (A, t), where t = A·s + e modulo 32. ML-KEM uses vectors of polynomials with coefficients modulo 3329, giving many interlocking noisy equations.',
@@ -208,10 +221,10 @@ export function mountLab(root, {onComplete,initialStage=0,onStageChange,onStageC
   let state=defaults(), revision=0;
   const $=selector=>root.querySelector(selector);
 
-  function redraw() {
+  function redraw(previous) {
     const svg=$('.ql-svg');
     const status=feedback(stage,state);
-    svg.innerHTML=fieldDefs(id)+'<rect width="600" height="316" fill="url(#'+id+'-paper)"/><ellipse cx="285" cy="160" rx="355" ry="200" fill="url(#'+id+'-haze)"/>'+painters[stage](state,id);
+    svg.innerHTML=fieldDefs(id)+'<rect width="600" height="316" fill="url(#'+id+'-paper)"/><ellipse cx="285" cy="160" rx="355" ry="200" fill="url(#'+id+'-haze)"/>'+painters[stage](state,id,previous);
     const caption=$('.ql-result');
     caption.textContent=status;
     caption.hidden=!status;
@@ -226,9 +239,9 @@ export function mountLab(root, {onComplete,initialStage=0,onStageChange,onStageC
     if(stage===4) {
       const working=state.phase==='working';
       const run=$('[data-act="run"]');
-      run.disabled=working||!state.message.trim();
-      run.textContent=state.phase==='sealed'?'Decrypt as Bob':working?'Working…':state.phase==='opened'?'Encrypt again':'Encrypt as Alice';
-      $('.ql-exchange-note').textContent=state.exchange?state.exchange.mode:'Use sample text for this local demonstration.';
+      run.disabled=working||(state.phase==='keys'&&!state.message.trim());
+      run.textContent=({ready:'Generate Bob’s keys',keys:'Encrypt as Alice',sealed:'Decrypt as Bob',opened:'New key exchange',working:'Working…'})[state.phase];
+      $('.ql-exchange-note').textContent='Live ML-KEM-768 · AES-256-GCM';
     }
   }
   function render() {
@@ -244,40 +257,56 @@ export function mountLab(root, {onComplete,initialStage=0,onStageChange,onStageC
   function goTo(n,focus=false) {
     if(!Number.isInteger(n)||n<0||n>4) return;
     revision++;
-    if(state.phase==='working') state.phase=state.packet?'sealed':'ready';
+    if(state.phase==='working') state.phase=stablePhase();
     stage=n; render(); onStageChange?.(n);
     if(focus) $('.ql-instructions h3').focus({preventScroll:true});
   }
-  function clearPacket() {
+  function stablePhase() {
+    if(state.recovered) return 'opened';
+    if(state.packet) return 'sealed';
+    return state.pair?'keys':'ready';
+  }
+  function clearPacket(resetPair=false) {
     revision++;
-    Object.assign(state,{exchange:null,packet:null,opened:'',error:'',phase:'ready'});
+    if(resetPair) {
+      state.pair?.secretKey.fill(0);
+      state.pair=null;
+    }
+    state.exchange?.senderSecret.fill(0);
+    state.recovered?.fill(0);
+    Object.assign(state,{exchange:null,recovered:null,packet:null,opened:'',error:'',phase:state.pair?'keys':'ready'});
   }
   async function runMessage() {
-    if(!state.message.trim()||state.phase==='working') return;
+    if(state.phase==='working') return;
+    const previous=state.phase, msg=state.message;
+    if(previous==='keys'&&!msg.trim()) return;
+    if(previous==='opened') clearPacket(true);
     const version=++revision;
-    const opening=state.phase==='sealed', msg=state.message;
     state.phase='working'; state.error=''; redraw();
     try {
       const subtle=globalThis.crypto?.subtle;
       if(!subtle) throw new Error('Open this lesson over HTTPS or localhost to use browser encryption.');
-      if(opening) {
-        const key=await subtle.importKey('raw',state.exchange.receive,'AES-GCM',false,['decrypt']);
-        const plain=await subtle.decrypt({name:'AES-GCM',iv:state.packet.iv},key,state.packet.ct);
-        if(version!==revision)return;
-        state.opened=new TextDecoder().decode(plain);
-        state.phase='opened';
-        onStageComplete?.(4);
-      } else {
-        const exchange=keyExchange();
-        const key=await subtle.importKey('raw',exchange.send,'AES-GCM',false,['encrypt']);
+      if(previous==='ready'||previous==='opened') {
+        state.pair=generateKeyPair();
+        state.phase='keys';
+      } else if(previous==='keys') {
+        const sealed=encapsulate(state.pair.publicKey);
+        const key=await subtle.importKey('raw',sealed.senderSecret,'AES-GCM',false,['encrypt']);
         const iv=crypto.getRandomValues(new Uint8Array(12));
         const ct=await subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(msg));
         if(version!==revision)return;
-        Object.assign(state,{exchange,packet:{iv,ct},phase:'sealed',opened:''});
+        Object.assign(state,{exchange:sealed,packet:{iv,ct},phase:'sealed'});
+      } else if(previous==='sealed') {
+        const recovered=decapsulate(state.exchange.kemCiphertext,state.pair.secretKey);
+        const key=await subtle.importKey('raw',recovered,'AES-GCM',false,['decrypt']);
+        const plain=await subtle.decrypt({name:'AES-GCM',iv:state.packet.iv},key,state.packet.ct);
+        if(version!==revision)return;
+        Object.assign(state,{recovered,opened:new TextDecoder().decode(plain),phase:'opened'});
+        onStageComplete?.(4);
       }
     } catch(error) {
       if(version!==revision)return;
-      state.phase=opening?'sealed':'ready';
+      state.phase=stablePhase();
       state.error=error.message||'Unable to run the browser encryption example.';
     }
     redraw();
@@ -285,8 +314,9 @@ export function mountLab(root, {onComplete,initialStage=0,onStageChange,onStageC
   root.addEventListener('input',e=>{
     const el=e.target;
     if(el.hasAttribute('data-slider')) {
+      const previous=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?null:{a:state.a,b:state.b};
       state[el.dataset.slider]=Number(el.value);
-      state.guess=null; redraw();
+      state.guess=null; redraw(previous);
     } else if(el.hasAttribute('data-message')) {
       clearPacket(); state.message=el.value; redraw();
     }
@@ -307,7 +337,7 @@ export function mountLab(root, {onComplete,initialStage=0,onStageChange,onStageC
       if(stage===1) Object.assign(state,{noise:fresh.noise,guess:null});
       if(stage===2) Object.assign(state,{mask:fresh.mask,bit:fresh.bit,guess:null});
       if(stage===3) state.guess=null;
-      if(stage===4) {clearPacket(); state.message=fresh.message;}
+      if(stage===4) {clearPacket(true); state.message=fresh.message;}
       render(); $('[data-act="reset"]').focus({preventScroll:true}); return;
     }
     if(btn.dataset.act==='next') {
@@ -317,5 +347,5 @@ export function mountLab(root, {onComplete,initialStage=0,onStageChange,onStageC
     if(btn.dataset.act==='run')runMessage();
   },opts);
   render();
-  return {goTo, destroy(){revision++;controller.abort();root.replaceChildren();root.classList.remove('ql-host');}};
+  return {goTo, destroy(){clearPacket(true);controller.abort();root.replaceChildren();root.classList.remove('ql-host');}};
 }

@@ -80,3 +80,6 @@
 @media(prefers-reduced-motion:reduce){.ql-stream,.ql-packet{animation:none}}
 @container(max-width:800px){.ql-instructions{padding:21px 19px 18px}.ql-figure-head{padding-left:15px;padding-right:15px}.ql-legend{padding-left:15px;gap:11px}}
 @container(max-width:675px){.ql-lab{grid-template-columns:1fr}.ql-canvas{min-height:0;height:clamp(205px,49cqw,310px);flex:auto}.ql-figure-head{padding:12px 16px 8px}.ql-legend{padding:10px 16px 12px}.ql-instructions{padding:20px 21px}.ql-description{max-width:49ch}.ql-stage-nav{padding-top:15px}.ql-instructions h3{font-size:28px}}
+.ql-key-packet{animation:ql-send-key 1.1s ease-in-out both}
+@keyframes ql-send-key{from{transform:translateX(145px);opacity:.3}to{transform:translateX(-145px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ql-key-packet{animation:none}}
