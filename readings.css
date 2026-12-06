@@ -55,8 +55,7 @@
   .rd-pair { transition: opacity .25s ease; }
 }
 
-.rd-reading h2,
-.rd-reading h3 {
+.rd-reading h2 {
   margin: 0;
   color: inherit;
   line-height: 1.25;
@@ -111,13 +110,11 @@
 }
 .rd-reference:hover { color: #226143; }
 
-.rd-history { grid-template-columns: minmax(0, .97fr) minmax(0, 1.03fr); align-items: start; row-gap: 20px; }
+.rd-risk { grid-template-columns: minmax(0, .97fr) minmax(0, 1.03fr); align-items: start; row-gap: 20px; }
 .rd-risk-copy { align-self: center; }
 .rd-risk-copy h2,
 .rd-activity h2 { font-size: clamp(20px, 2vw, 27px); font-weight: 600; }
-.rd-risk-copy .rd-reference { margin-top: 14px; }
-.rd-scenario,
-.rd-timeline {
+.rd-scenario {
   background: #eaf0e5;
   color: #243f32;
   border: 1px solid #d4dfcf;
@@ -125,48 +122,10 @@
   padding: clamp(19px, 2vw, 29px);
 }
 
-.rd-timeline { grid-column: 1 / -1; padding: 12px 18px; }
-.rd-timeline summary { font-weight: 650; }
-.rd-timeline[open] > :not(summary) { max-width: 66ch; }
-
-.rd-timeline ol { list-style: none; padding: 0; margin: 18px 0; }
-.rd-timeline li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 38px 1fr;
-  gap: 21px;
-  padding-bottom: 15px;
-}
-.rd-timeline li::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: 44px;
-  width: 1px;
-  height: 100%;
-  background: #a7bfa9;
-}
-.rd-timeline li::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: 42px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #578561;
-}
-.rd-timeline li:last-child { padding-bottom: 0; }
-.rd-timeline li:last-child::before { display: none; }
-.rd-year { padding-top: 1px; font: 12px/1.5 var(--rd-mono); color: #47734f; }
-.rd-timeline h3 { font-size: 14px; font-weight: 670; }
-.rd-timeline p { margin: 3px 0 0; color: #526351; font-size: 13px; line-height: 1.4; }
-.rd-history-sources { display: flex; flex-wrap: wrap; gap: 4px 15px; border-top: 1px solid #cad8c6; padding-top: 10px; }
-
 @media (max-width: 760px) {
   .rd-reading { grid-template-columns: minmax(0, 1fr); gap: 23px; }
   .rd-exchange { max-height: 249px; }
-  .rd-history { gap: 20px; }
+  .rd-risk { gap: 20px; }
   .rd-plate figcaption { padding: 16px 18px 6px; }
 }
 @media (max-width: 420px) {

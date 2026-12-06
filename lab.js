@@ -68,7 +68,7 @@ function dialDrawing() {
   for (let k = 0; k < modulus; k++) {
     ticks += '<line x1="155" y1="65" x2="155" y2="' + (k % 4 ? 71 : 75) + '" transform="rotate(' + (k * 360 / modulus) + ' 155 155)" stroke="#b0c6bd"/>';
   }
-  return `<svg class="cl-svg" viewBox="0 0 540 310" role="img" aria-label="A decoding dial modulo 32. The upper half represents bit zero and the lower half bit one.">
+  return `<svg class="cl-svg" viewBox="0 0 540 310" role="img" aria-label="A decoding dial with 32 positions. Bob reads bit zero near 0 and bit one near 16.">
     <path d="M52 155a103 103 0 0 1 206 0" fill="none" stroke="#6fa99c" stroke-width="9"/>
     <path d="M258 155a103 103 0 0 1-206 0" fill="none" stroke="#ba945b" stroke-width="9"/>
     <path d="M41 155h228" fill="none" stroke="#718783" opacity=".6" stroke-dasharray="2 5"/>
@@ -116,7 +116,7 @@ function chapterContents(chapter, state, id) {
   }
   if (chapter === 3) {
     return `<figure class="cl-plate">${dialDrawing()}${legend([['mint','Closer to 0 → bit 0'],['gold','Closer to 16 → bit 1']])}</figure>
-      <div class="cl-panel"><h2>Find the closest marker</h2><p>Pick a bit. Count the steps from the needle to 0 and to 16, taking the shorter route each time. After 31 comes 0. Check your choice against Nearest center.</p>
+      <div class="cl-panel"><h2>Find the closest marker</h2><p>Pick a bit. Count the steps from the needle to 0 and to 16, taking the shorter route each time. After 31 comes 0. Compare your guess with Bob’s answer below.</p>
       <div class="cl-bits" role="group" aria-label="Alice’s bit"><button type="button" data-lab-bit="0">0</button><button type="button" data-lab-bit="1">1</button></div>
       <dl class="cl-math-steps"><div><dt>Alice sends the row sum <i>u</i> = (13, 9) and the encoded value <i>v</i>.</dt><dd data-lab-wrap></dd></div><div><dt>Bob subtracts the exact sum using his secret.</dt><dd data-lab-unwrap></dd></div></dl>
       <p data-lab-decode aria-live="polite"></p><p class="cl-model-note">Alice adds 16 to encode 1. This toy model hides one bit. ML-KEM works with a much larger system of noisy equations.</p></div>`;
@@ -160,15 +160,17 @@ export function createChapterLab() {
     select('center').textContent = decoded * 16 + ' → bit ' + decoded;
     select('wrap').textContent = 'v = (' + t1 + ' + ' + t2 + ' + ' + 16 * state.bit + ') mod 32 = ' + v;
     select('unwrap').textContent = '(' + v + ' − ' + product + ') mod 32 = ' + residue;
-    select('decode').textContent = 'Bob’s sum is 13 × 1 + 9 × ' + state.coefficient + ' = ' + product + '. An error of ' + signed(state.noise + 1) + ' leaves the needle near ' + (16 * decoded) + ', so Bob reads ' + decoded + '.';
+    select('decode').textContent = 'Bob’s sum is 13 × 1 + 9 × ' + state.coefficient + ' = ' + product + '. The dial lands at ' + residue + ', closer to ' + (16 * decoded) + '. Bob reads ' + decoded + '.';
   }
 
   function updateChannel() {
     const run = state.exchange;
     const phase = run?.phase ?? 0;
     const busy = phase === 1 || phase === 2;
-    select('send').disabled = busy || !state.message.trim();
-    select('send').innerHTML = busy ? 'Sending…' : 'Send message <span aria-hidden="true">→</span>';
+    const send = select('send');
+    send.disabled = !state.message.trim();
+    send.setAttribute('aria-disabled', String(busy || send.disabled));
+    send.innerHTML = busy ? 'Sending…' : 'Send message <span aria-hidden="true">→</span>';
     select('key-lane').classList.toggle('cl-active', phase >= 1);
     select('packet-lane').classList.toggle('cl-active', phase >= 2);
     select('key-token').setAttribute('class', phase === 1 ? 'cl-key-flight' : '');
@@ -189,7 +191,7 @@ export function createChapterLab() {
   }
 
   async function sendMessage() {
-    if (!root || !state.message.trim() || select('send').disabled) return;
+    if (!root || select('send').getAttribute('aria-disabled') === 'true') return;
     const version = ++revision;
     const draft = state.message;
     let keyPair, sealed, receiverSecret;

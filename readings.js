@@ -1,9 +1,3 @@
-const standard = 'https://csrc.nist.gov/pubs/fips/203/final';
-
-function reference(href, label) {
-  return `<a class="rd-reference" href="${href}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
-}
-
 function keyExchangeDiagram() {
   return `<figure class="rd-plate" aria-labelledby="rd-exchange-caption">
     <figcaption id="rd-exchange-caption">The key exchange</figcaption>
@@ -88,22 +82,11 @@ function openingChapter() {
   </div>`;
 }
 
-const milestones = [
-  ['2005', 'Learning With Errors', 'Oded Regev uses noisy equations to build an encryption scheme.'],
-  ['2016', 'NIST asks for proposals', 'NIST invites designs for cryptography that could withstand quantum attacks.'],
-  ['2022', 'Kyber is selected', 'After public review, NIST chooses CRYSTALS-Kyber for key establishment.'],
-  ['2024', 'ML-KEM becomes a standard', 'NIST publishes FIPS 203, which defines ML-KEM. It is based on Kyber.']
-];
-
 function quantumChapter() {
-  const timeline = milestones.map(([year, title, summary]) =>
-    `<li><span class="rd-year">${year}</span><div><h3>${title}</h3><p>${summary}</p></div></li>`
-  ).join('');
-  return `<div class="rd-reading rd-history">
+  return `<div class="rd-reading rd-risk">
     <section class="rd-risk-copy">
       <h2>How long must a message stay secret?</h2>
       <p>Someone can save an encrypted message and the key exchange that went with it. If they recover the session key later, they can read the saved message. This is called <strong>harvest now, decrypt later</strong>.</p>
-      <p>A future quantum computer powerful enough to run Shor’s algorithm at scale could break older methods such as RSA and elliptic-curve key exchange. To assess the risk of a recording, start with how long its contents need to stay confidential.</p>
     </section>
     <section class="rd-activity rd-scenario" aria-labelledby="rd-risk-question">
       <h2 id="rd-risk-question">Which recording matters in ten years?</h2>
@@ -114,15 +97,6 @@ function quantumChapter() {
       </div>
       <p data-risk-feedback role="status"></p>
     </section>
-    <details class="rd-timeline">
-      <summary>How ML-KEM became a standard</summary>
-      <ol>${timeline}</ol>
-      <div class="rd-history-sources">
-        ${reference('https://doi.org/10.1145/1060590.1060603', 'Regev’s paper')}
-        ${reference('https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms', 'NIST’s selection')}
-        ${reference(standard, 'FIPS 203')}
-      </div>
-    </details>
   </div>`;
 }
 
