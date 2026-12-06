@@ -1,16 +1,9 @@
-const standard = 'https://csrc.nist.gov/pubs/fips/203/final';
-const quantumGuide = 'https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography';
-
-function reference(href, label) {
-  return `<a class="rd-reference" href="${href}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
-}
-
 function keyExchangeDiagram() {
   return `<figure class="rd-plate" aria-labelledby="rd-exchange-caption">
     <figcaption id="rd-exchange-caption">The key exchange</figcaption>
     <svg class="rd-exchange" viewBox="0 0 520 249" role="img" aria-labelledby="rd-flow-title rd-flow-desc">
-      <title id="rd-flow-title">How Alice and Bob obtain the same secret</title>
-      <desc id="rd-flow-desc">Bob sends his public key left to Alice. Alice creates a shared secret and sends a capsule right to Bob. Bob opens it with his private key. Each computer now holds the same secret.</desc>
+      <title id="rd-flow-title">How Alice and Bob establish a shared secret</title>
+      <desc id="rd-flow-desc">Alice is on the left and Bob is on the right. Each step shows what they send and what they keep.</desc>
       <defs>
         <pattern id="rd-grid" width="18" height="18" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r=".8" fill="#76afa2" opacity=".26"/>
@@ -41,84 +34,97 @@ function keyExchangeDiagram() {
         <text x="81" y="34" class="rd-peer">Alice</text>
         <text x="439" y="34" class="rd-peer">Bob</text>
       </g>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M385 86H135m9-5-9 5 9 5" stroke="#83cbbb" stroke-width="1.8"/>
-        <path d="M135 137h250m-9-5 9 5-9 5" stroke="#d5ae76" stroke-width="1.8"/>
-        <path d="M81 148v30m358-30v30" stroke="#71908a" stroke-dasharray="2 5"/>
-      </g>
-      <g class="rd-svg-text rd-lane-label" text-anchor="middle">
-        <text x="260" y="73" fill="#a6e6d6">Public key</text>
-        <text x="260" y="124" fill="#f3c98f">Capsule</text>
-      </g>
       <use href="#rd-device" x="35" y="61" width="92" height="84"/>
       <use href="#rd-device" x="393" y="61" width="92" height="84"/>
-      <g class="rd-transit rd-key">
-        <rect x="369" y="78" width="21" height="16" rx="4" fill="#1f4441" stroke="#b6f2d7" stroke-width="1.4"/>
-        <circle cx="375" cy="86" r="2" fill="none" stroke="#b6f2d7" stroke-width="1.3"/>
-        <path d="M377 86h7l-1 2" fill="none" stroke="#b6f2d7" stroke-width="1.3"/>
+      <g class="rd-key-lane">
+        <path d="M385 86H135m9-5-9 5 9 5" fill="none" stroke="#83cbbb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="260" y="73" class="rd-svg-text rd-lane-label" text-anchor="middle" fill="#a6e6d6">Public key</text>
+        <g class="rd-key">
+          <rect x="369" y="78" width="21" height="16" rx="4" fill="#1f4441" stroke="#b6f2d7" stroke-width="1.4"/>
+          <circle cx="375" cy="86" r="2" fill="none" stroke="#b6f2d7" stroke-width="1.3"/>
+          <path d="M377 86h7l-1 2" fill="none" stroke="#b6f2d7" stroke-width="1.3"/>
+        </g>
       </g>
-      <g class="rd-transit rd-capsule">
-        <rect x="132" y="130" width="19" height="14" rx="3" fill="#e7bc80" stroke="#ffdeb0" stroke-width="1.3"/>
-        <path d="m134 133 7.5 5 7.5-5" fill="none" stroke="#554638" stroke-width="1.4"/>
+      <g class="rd-capsule-lane">
+        <path d="M135 137h250m-9-5 9 5-9 5" fill="none" stroke="#d5ae76" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="260" y="124" class="rd-svg-text rd-lane-label" text-anchor="middle" fill="#f3c98f">Capsule</text>
+        <g class="rd-capsule">
+          <rect x="132" y="130" width="19" height="14" rx="3" fill="#e7bc80" stroke="#ffdeb0" stroke-width="1.3"/>
+          <path d="m134 133 7.5 5 7.5-5" fill="none" stroke="#554638" stroke-width="1.4"/>
+        </g>
       </g>
       <g class="rd-pair">
         <use href="#rd-secret" x="40" y="180" width="82" height="32"/>
         <use href="#rd-secret" x="398" y="180" width="82" height="32"/>
-        <path d="M130 196h39m182 0h39" stroke="#5d8071" stroke-dasharray="2 4"/>
+        <path d="M81 148v30m358-30v30M130 196h39m182 0h39" fill="none" stroke="#71908a" stroke-dasharray="2 5" stroke-linecap="round"/>
         <text x="260" y="201" text-anchor="middle" class="rd-svg-text rd-match">Same secret</text>
       </g>
     </svg>
-    <p class="rd-plate-foot"><i aria-hidden="true"></i>The shared secret stays on each computer.</p>
   </figure>`;
 }
 
+const exchangeSteps = [
+  ['Share Bob’s public key', 'Bob makes a public key and a private key. His private key stays on his computer.'],
+  ['Send Alice’s capsule', 'Alice has Bob’s public key. She uses it to produce a shared secret and a packet called a capsule.'],
+  ['Open the capsule', 'The capsule reaches Bob. Alice keeps her copy of the shared secret on her computer.'],
+  ['Start over', 'Bob uses his private key and the capsule to recover the same secret. Alice and Bob now share a key they can use to protect messages.'],
+];
+
 function openingChapter() {
-  return `<div class="rd-reading rd-opening">
+  return `<div class="rd-reading rd-opening" data-exchange-step="0">
     ${keyExchangeDiagram()}
-    <section class="rd-explanation" aria-label="How the exchange works">
-      <ol class="rd-steps">
-        <li><h2>Publish a key</h2><p>Bob makes a key pair. He shares the public key with Alice and keeps the private key on his computer.</p></li>
-        <li><h2>Send a capsule</h2><p>Alice uses Bob’s public key to create a secret and a packet called a capsule. She sends the capsule to Bob.</p></li>
-        <li><h2>Use the shared secret</h2><p>Bob opens the capsule with his private key. Both now have the same secret for encrypting and decrypting a message using AES-GCM.</p></li>
-      </ol>
-      <p class="rd-bridge"><strong>Post-quantum cryptography</strong> runs on ordinary computers and is designed to resist quantum attacks. ML-KEM is one way to establish a shared secret using noisy equations.</p>
-      ${reference(standard, 'NIST’s ML-KEM standard')}
+    <section class="rd-activity" aria-labelledby="rd-exchange-heading">
+      <h2 id="rd-exchange-heading">Walk through the exchange</h2>
+      <p data-exchange-feedback role="status">${exchangeSteps[0][1]}</p>
+      <button type="button" class="rd-action" data-exchange-next>${exchangeSteps[0][0]}</button>
+      <p class="rd-bridge">ML-KEM runs on ordinary computers and is designed to resist quantum attacks. In a real connection, Alice also needs to verify that the public key belongs to Bob.</p>
     </section>
   </div>`;
 }
 
-const milestones = [
-  ['2005', 'A mathematical idea', 'Oded Regev builds encryption from Learning With Errors, a problem about hidden values in noisy equations.'],
-  ['2016', 'An open competition', 'NIST invites proposals for cryptography that could withstand quantum attacks.'],
-  ['2022', 'Kyber is selected', 'After public review, NIST chooses CRYSTALS-Kyber for key establishment.'],
-  ['2024', 'ML-KEM becomes a standard', 'NIST publishes FIPS 203, defining a standardized version of Kyber.']
-];
-
 function quantumChapter() {
-  const timeline = milestones.map(([year, title, summary]) =>
-    `<li><span class="rd-year">${year}</span><div><h3>${title}</h3><p>${summary}</p></div></li>`
-  ).join('');
-  return `<div class="rd-reading rd-history">
+  return `<div class="rd-reading rd-risk">
     <section class="rd-risk-copy">
-      <h2>What happens to old messages?</h2>
-      <p>Someone can record an encrypted transfer and its public key exchange today. If they recover the key years later, they can read the recording. This is called <strong>harvest now, decrypt later</strong>.</p>
-      <h3>Where quantum computers enter</h3>
-      <p>A sufficiently powerful quantum computer running Shor’s algorithm could break RSA and elliptic-curve key exchange. AES uses different math, but anyone who recovers the session key can read the AES-encrypted message.</p>
-      <p>ML-KEM replaces the vulnerable key exchange. Its security relies on noisy equations that researchers believe are hard even for quantum computers.</p>
-      ${reference(quantumGuide, 'NIST’s guide to post-quantum cryptography')}
+      <h2>How long must a message stay secret?</h2>
+      <p>Someone can save an encrypted message and the key exchange that went with it. If they recover the session key later, they can read the saved message. This is called <strong>harvest now, decrypt later</strong>.</p>
     </section>
-    <section class="rd-timeline" aria-labelledby="rd-history-title">
-      <h2 id="rd-history-title">From noisy equations to ML-KEM</h2>
-      <ol>${timeline}</ol>
-      <div class="rd-history-sources">
-        ${reference('https://doi.org/10.1145/1060590.1060603', 'Regev’s paper')}
-        ${reference('https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms', 'NIST’s selection')}
-        ${reference(standard, 'FIPS 203')}
+    <section class="rd-activity rd-scenario" aria-labelledby="rd-risk-question">
+      <h2 id="rd-risk-question">Which recording matters in ten years?</h2>
+      <p>Both messages use the same older key exchange. Pick the one whose contents must still be secret in ten years.</p>
+      <div class="rd-options" role="group" aria-labelledby="rd-risk-question">
+        <button type="button" class="rd-action" data-risk-choice="schedule" aria-pressed="false">A draft schedule going public tomorrow</button>
+        <button type="button" class="rd-action" data-risk-choice="design" aria-pressed="false">A machine design kept secret for twenty years</button>
       </div>
+      <p data-risk-feedback role="status"></p>
     </section>
   </div>`;
 }
 
 export function renderReading(root, chapterIndex) {
   root.innerHTML = chapterIndex === 0 ? openingChapter() : quantumChapter();
+  if (chapterIndex === 0) {
+    const activity = root.querySelector('[data-exchange-step]');
+    const button = root.querySelector('[data-exchange-next]');
+    const feedback = root.querySelector('[data-exchange-feedback]');
+    let step = 0;
+    button.addEventListener('click', () => {
+      step = (step + 1) % exchangeSteps.length;
+      activity.dataset.exchangeStep = String(step);
+      const [action, result] = exchangeSteps[step];
+      button.textContent = action;
+      feedback.textContent = result;
+    });
+    return;
+  }
+
+  const choices = root.querySelectorAll('[data-risk-choice]');
+  const feedback = root.querySelector('[data-risk-feedback]');
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      choices.forEach(other => other.setAttribute('aria-pressed', String(other === choice)));
+      feedback.textContent = choice.dataset.riskChoice === 'design'
+        ? 'The design is meant to stay confidential for twenty years. Recovering the key after ten years could still expose it.'
+        : 'The schedule goes public tomorrow. Ten years later, its contents are already public.';
+    });
+  }
 }

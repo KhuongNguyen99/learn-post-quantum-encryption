@@ -75,7 +75,7 @@
 .cl-form .cl-send { justify-self: start; padding: 10px 16px; color: white; background: #24553f; border: 0; border-radius: 7px; line-height: 1.5; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .cl-send span { margin-left: 6px; }
 .cl-form .cl-send:hover { background: #183f2e; }
-.cl-form .cl-send:disabled { background: #73877c; cursor: default; }
+.cl-form .cl-send[aria-disabled="true"] { background: #73877c; cursor: default; }
 .cl-person { fill: #193532; stroke: #739882; stroke-width: 1.25; }
 .cl-svg .cl-name { font: 26px Georgia, serif; }
 .cl-lane { opacity: .38; transition: opacity .3s; }
@@ -109,3 +109,14 @@
   .cl-marker, .cl-needle, .cl-lane { transition: none; }
   .cl-key-flight, .cl-packet-flight { animation: none; }
 }
+.cl-choice { display: grid; gap: 4px; width: fit-content; font-size: 14px; font-weight: 620; }
+.cl-choice select {
+  min-height: 44px; min-width: 68px; padding: 5px 8px; color: var(--lab-ink);
+  background: #fffefa; border: 1px solid #bccabf; border-radius: 6px;
+}
+.cl-classical-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cl-classical .cl-bits button { min-height: 44px; }
+.cl-classical .cl-bits button:disabled { color: #526159; background: #e9ede7; cursor: default; }
+.cl-classical-results { gap: 12px; padding: clamp(20px, 4cqw, 38px); }
+.cl-classical-results dt { color: #add6c2; font-size: 13px; font-weight: 650; margin-bottom: 3px; }
+.cl-classical-results dd { margin: 0; font: 14px/1.5 var(--lab-mono); }

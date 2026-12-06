@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f9f5">
-  <meta name="description" content="Learn post-quantum encryption in five short chapters. Explore lattice diagrams, follow a worked example, and send a message with ML-KEM.">
+  <meta name="description" content="Explore RSA, elliptic curves, and ML-KEM in two chapters of short interactive sessions.">
   <title>Post-quantum encryption · Cipherlab</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/dm-sans-latin.woff" as="font" type="font/woff" crossorigin>
@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="./lab.css">
 </head>
 <body>
-  <a class="skip" id="skip-link" href="#chapter-title">Skip to chapter</a>
+  <a class="skip" id="skip-link" href="#chapter-title">Skip to session</a>
   <header class="site-header">
     <div class="topbar">
-      <a class="brand" href="#chapter-1" aria-label="Cipherlab, first chapter"><img src="./assets/mark.svg" alt="" width="33" height="33"><span>Cipherlab</span></a>
+      <a class="brand" href="#session-rsa" aria-label="Cipherlab, first session"><img src="./assets/mark.svg" alt="" width="33" height="33"><span>Cipherlab</span></a>
       <span class="course-name">Post-quantum encryption</span>
       <details id="contents-menu">
         <summary><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.1M4 12h.1M4 18h.1" stroke-width="2.8"/></svg>Contents</summary>
@@ -27,27 +27,47 @@
   <main class="course" id="course">
     <article aria-labelledby="chapter-title">
       <header class="chapter-header">
-        <div class="chapter-position"><span id="chapter-count">Chapter 1 of 5</span><span id="chapter-track" aria-hidden="true"></span></div>
-        <h1 id="chapter-title" tabindex="-1">How do two strangers share a secret?</h1>
-        <p id="chapter-lede">Alice wants to send Bob a private message. Anyone between them can copy every packet.</p>
+        <p class="chapter-name" id="chapter-name">Chapter 1 · RSA and elliptic curves</p>
+        <div class="chapter-position"><span id="chapter-count">Session 1 of 5</span><span id="chapter-track" aria-hidden="true"></span><span id="chapter-time"></span></div>
+        <h1 id="chapter-title" tabindex="-1">What does RSA do?</h1>
+        <p id="chapter-lede"></p>
       </header>
       <div id="chapter-content"></div>
+      <form class="checkpoint" id="checkpoint" aria-labelledby="checkpoint-heading" hidden>
+        <h2 id="checkpoint-heading">Quick check</h2>
+        <fieldset>
+          <legend id="checkpoint-question"></legend>
+          <p>Answer from memory before you reveal the choices.</p>
+          <details id="checkpoint-reveal">
+            <summary>Show answer choices</summary>
+            <div class="checkpoint-options" id="checkpoint-options"></div>
+            <button type="submit">Check answer</button>
+            <p id="checkpoint-feedback" role="status"></p>
+            <p id="checkpoint-review" hidden>Tomorrow, open this session from Contents and try the check again.</p>
+          </details>
+        </fieldset>
+      </form>
+      <nav id="session-sources" aria-label="Session references" hidden></nav>
+      <p class="session-bridge" id="session-bridge"></p>
     </article>
-    <nav class="pager" aria-label="Chapter navigation">
-      <a id="previous-chapter" class="back" href="#chapter-1" hidden><span aria-hidden="true">←</span> Back</a>
+    <nav class="pager" aria-label="Session navigation">
+      <a id="previous-chapter" class="back" href="#session-rsa" hidden><span aria-hidden="true">←</span> Back</a>
       <span id="course-status" role="status"></span>
-      <a id="next-chapter" class="next" href="#chapter-2">Next chapter <span aria-hidden="true">→</span></a>
+      <a id="next-chapter" class="next" href="#session-rsa-lab"><span id="next-label">Next session</span> <span aria-hidden="true">→</span></a>
     </nav>
-    <noscript>Enable JavaScript to read the chapters and use the interactive diagrams.</noscript>
+    <noscript>Enable JavaScript to open the sessions and use the activities.</noscript>
     <footer class="course-footer">
       <details id="glossary"><summary>Glossary</summary><dl>
-        <dt>Public key</dt><dd>The key Bob shares so that Alice can create a capsule for him.</dd>
-        <dt>Private key</dt><dd>The key Bob keeps so that he can open Alice’s capsule.</dd>
-        <dt>Capsule</dt><dd>The ciphertext a key encapsulation mechanism sends across the network. Bob uses it to recover the shared secret.</dd>
-        <dt>Basis vector</dt><dd>One of the independent directions whose integer combinations form a lattice.</dd>
+        <dt>Public key</dt><dd>A key you can share. Depending on the algorithm, someone can use it to encrypt, verify a signature, or establish a shared key.</dd>
+        <dt>Private key</dt><dd>A key you keep secret. Its role depends on the algorithm.</dd>
+        <dt>Digital signature</dt><dd>Lets someone verify that a message is unchanged and was signed by the holder of the corresponding private key.</dd>
+        <dt>ECDH</dt><dd>Elliptic-curve Diffie–Hellman. Two people combine public points with private numbers to compute the same secret.</dd>
+        <dt>Capsule</dt><dd>The packet ML-KEM produces so Bob can recover the shared secret with his private key.</dd>
+        <dt>Ciphertext</dt><dd>The output of encryption. In the final lab, the message ciphertext travels alongside the ML-KEM capsule.</dd>
+        <dt>Basis vector</dt><dd>One of the arrows that define a lattice. Take whole steps along the arrows to reach its points.</dd>
         <dt>Modulo</dt><dd>Arithmetic that wraps around a fixed value. Modulo 32, taking one step beyond 31 brings you back to 0.</dd>
-        <dt>ML-KEM</dt><dd>Module-Lattice-Based Key-Encapsulation Mechanism, the shared-key algorithm defined in NIST FIPS 203.</dd>
-        <dt>AES-GCM</dt><dd>A symmetric encryption scheme that uses a secret key to protect a message and detect changes.</dd>
+        <dt>ML-KEM</dt><dd>Short for Module-Lattice-Based Key-Encapsulation Mechanism. It lets two parties establish the same secret key, as defined in NIST FIPS 203.</dd>
+        <dt>AES-GCM</dt><dd>Uses a shared key to encrypt a message and lets the receiver check whether it changed.</dd>
       </dl></details>
       <a class="source" href="https://github.com/KhuongNguyen99/learn-post-quantum-encryption" target="_blank" rel="noopener">Course source ↗</a>
     </footer>

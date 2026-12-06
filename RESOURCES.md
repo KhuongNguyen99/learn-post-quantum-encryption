@@ -1,0 +1,16 @@
+# Cipherlab’s reading guide
+
+## RSA, elliptic curves, and quantum risk
+
+- [The 1977 RSA memo](https://dspace.mit.edu/entities/publication/a2e09fea-6f05-48a5-9ce9-5073dfcde567) and [1978 RSA paper](https://people.csail.mit.edu/rivest/pubs/RSA78.pdf) describe the original public-key scheme. [RFC 8017 §7.1](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1) specifies RSA-OAEP encryption.
+- [Victor Miller’s paper](https://link.springer.com/chapter/10.1007/3-540-39799-X_31) and [Neal Koblitz’s paper](https://doi.org/10.1090/S0025-5718-1987-0866109-5) introduced elliptic-curve approaches independently. [RFC 7748 §6.1](https://www.rfc-editor.org/rfc/rfc7748.html#section-6.1) shows how two X25519 peers agree on a secret.
+- [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846.html) distinguishes TLS 1.3 authentication from key agreement. Cloudflare’s [2025 certificate analysis](https://blog.cloudflare.com/new-regional-internet-traffic-and-certificate-transparency-insights-on-radar/) and [2026 TLS rollout](https://blog.cloudflare.com/automatic-key-exchange-for-origins/) give deployment examples from its own data.
+- [Shor’s paper](https://arxiv.org/abs/quant-ph/9508027) describes quantum algorithms for factoring and discrete logarithms. [Proos and Zalka](https://arxiv.org/abs/quant-ph/0301141) explain the elliptic-curve case.
+- [NIST’s introduction to post-quantum cryptography](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography) explains harvest now, decrypt later. [Its October 2026 update](https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography) explains why migration is underway.
+
+## ML-KEM
+
+- [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final). Start with [Figure 1](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=21) for the key exchange. NIST’s Alice and Bob have swapped roles from the course. [§5.1](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=37) describes the noisy public equations behind the lattice model, and [§5.3](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=40) explains subtracting the secret contribution and decoding. [§7](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=44) defines ML-KEM’s key generation, encapsulation, and decapsulation.
+- [The 2017 Kyber paper](https://opencryptology.org/2017/634) presents the design that led to ML-KEM. [NIST’s 2022 announcement](https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms) records the selection. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) specifies the combination with elliptic-curve exchanges in TLS 1.3. [Cloudflare’s deployment report](https://blog.cloudflare.com/automatic-key-exchange-for-origins/) shows where it is used.
+- [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final). The abstract explains how GCM protects a message and lets the receiver check for changes.
+- [The UK National Cyber Security Centre’s December 2026 assessment](https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research) distinguishes a theoretical quantum result from a practical attack on deployed ML-KEM.

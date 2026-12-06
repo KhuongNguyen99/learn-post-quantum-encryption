@@ -57,21 +57,26 @@ a, button, summary { touch-action: manipulation; }
 #contents-menu summary:hover, #contents-menu[open] summary { background: #ecf2e9; }
 .chapter-list {
   z-index: 10; position: absolute; right: 0; top: calc(100% + 9px);
-  min-width: min(280px, calc(100vw - 28px)); background: #fffffb;
+  width: min(320px, calc(100vw - 28px)); max-height: min(72dvh, 550px); overflow-y: auto;
+  overscroll-behavior: contain; background: #fffffb;
   border: 1px solid #cbd8cd; border-radius: 12px; box-shadow: 0 10px 25px #233b2c1a; padding: 6px;
 }
-.chapter-list a { display: flex; gap: 13px; align-items: center; text-decoration: none; border-radius: 7px; padding: 11px; font-size: 14px; }
+.chapter-list h2 { margin: 8px 10px 4px; color: var(--muted); font-size: 13px; }
+.chapter-list section + section { border-top: 1px solid var(--line); margin-top: 5px; }
+.chapter-list a { display: flex; gap: 8px; align-items: center; min-height: 44px; text-decoration: none; border-radius: 7px; padding: 8px 10px; font-size: 14px; }
 .chapter-list a:hover { background: #f0f3ec; }
 .chapter-list a[aria-current="page"] { background: #e5efe4; color: #21583d; font-weight: 670; }
-.chapter-list .list-number { font: 11px var(--mono); color: #6a796d; }
+.chapter-list .check-mark { margin-inline-start: auto; color: var(--green); font-size: 12px; }
 .course { max-width: 1070px; width: calc(100% - 96px); margin: auto; }
 .chapter-header { padding: clamp(29px,4vw,52px) 0 clamp(21px,2.3vw,30px); }
+.chapter-name { margin: 0 0 8px; color: var(--green); font-size: 15px; font-weight: 650; }
 .chapter-position { display: flex; align-items: center; gap: 14px; color: #376953; }
 #chapter-count { font: 600 10.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .13em; }
 #chapter-track { display: flex; gap: 3px; }
 #chapter-track i { width: 17px; height: 3px; border-radius: 3px; background: #d2dbd0; }
-#chapter-track i.past { background: #93ad98; }
-#chapter-track i.current { background: #376e51; }
+#chapter-track i.complete { background: #6a9878; }
+#chapter-track i.current { background: var(--green); }
+#chapter-time { color: var(--muted); font-size: 13px; }
 h1 {
   font-size: clamp(36px, 4.25vw, 60px); line-height: 1.05; font-weight: 590; letter-spacing: -.06em;
   text-wrap: balance; margin: 14px 0 12px; max-width: 100%;
@@ -79,6 +84,35 @@ h1 {
 h1:focus { outline: none; }
 #chapter-lede { color: var(--muted); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; letter-spacing: -.017em; margin: 0; max-width: 78ch; }
 #chapter-content { min-width: 0; }
+.checkpoint {
+  margin-top: 20px; padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line); border-radius: 12px; background: #fdfdfa;
+}
+.checkpoint h2 { margin: 0 0 10px; font-size: 21px; letter-spacing: -.03em; }
+.checkpoint fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
+.checkpoint legend { padding: 0; font-weight: 580; }
+.checkpoint p { margin: 8px 0 0; color: var(--muted); line-height: 1.5; max-width: 62ch; }
+.checkpoint summary { margin-top: 12px; width: fit-content; color: var(--green); font-weight: 620; }
+.checkpoint-options { display: grid; gap: 7px; margin-top: 10px; max-width: 40rem; }
+.checkpoint-options label {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 7px; background: white;
+}
+.checkpoint-options label:has(input:checked) { border-color: var(--green); background: #edf3e9; }
+.checkpoint-options input { accent-color: var(--green); flex: none; margin: 0; }
+.checkpoint button {
+  margin-top: 12px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--green);
+  border-radius: 7px; color: var(--green); background: #edf3e9; font-weight: 620;
+}
+.checkpoint button:hover { background: #e1eddf; }
+#checkpoint-feedback:empty { margin: 0; }
+#checkpoint-feedback[data-result="correct"] { color: var(--green); }
+#checkpoint-feedback[data-result="retry"] { color: #7c421c; }
+#session-sources { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 12px; }
+#session-sources a { min-height: 44px; display: inline-flex; align-items: center; }
+.session-notes { max-width: 68ch; line-height: 1.6; }
+.session-notes p { margin: 0 0 12px; }
+.session-bridge { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 65ch; margin: 10px 0 0; }
 .pager {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 20px 0 25px;
@@ -91,7 +125,7 @@ h1:focus { outline: none; }
   font-weight: 620; min-height: 44px; white-space: nowrap;
 }
 .pager .next:hover { background: #28624d; }
-.pager .next span, .pager .back span { line-height: 1; font-size: 18px; }
+.pager span[aria-hidden] { line-height: 1; font-size: 18px; }
 #course-status { font-size: 14px; color: #376650; font-weight: 600; text-align: right; margin-left: auto; }
 #course-status:empty { display: none; }
 .course-footer {
@@ -123,7 +157,8 @@ h1:focus { outline: none; }
   .chapter-header { padding: 26px 0 19px; }
   h1 { font-size: clamp(34px, 8.5vw, 44px); line-height: 1.04; margin: 11px 0 9px; }
   #chapter-lede { font-size: 15px; line-height: 1.48; }
-  .pager { padding: 15px 0 19px; }
+  .pager { padding: 15px 0 19px; flex-wrap: wrap; }
+  #course-status { flex-basis: 100%; order: 1; }
 }
 @media (max-width: 360px) {
   .course, .topbar { width: calc(100% - 24px); }
