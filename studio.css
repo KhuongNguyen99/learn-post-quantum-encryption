@@ -64,14 +64,16 @@ a, button, summary { touch-action: manipulation; }
 .chapter-list a:hover { background: #f0f3ec; }
 .chapter-list a[aria-current="page"] { background: #e5efe4; color: #21583d; font-weight: 670; }
 .chapter-list .list-number { font: 11px var(--mono); color: #6a796d; }
+.chapter-list .check-mark { margin-inline-start: auto; color: var(--green); font-size: 12px; }
 .course { max-width: 1070px; width: calc(100% - 96px); margin: auto; }
 .chapter-header { padding: clamp(29px,4vw,52px) 0 clamp(21px,2.3vw,30px); }
 .chapter-position { display: flex; align-items: center; gap: 14px; color: #376953; }
 #chapter-count { font: 600 10.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .13em; }
 #chapter-track { display: flex; gap: 3px; }
 #chapter-track i { width: 17px; height: 3px; border-radius: 3px; background: #d2dbd0; }
-#chapter-track i.past { background: #93ad98; }
-#chapter-track i.current { background: #376e51; }
+#chapter-track i.complete { background: #6a9878; }
+#chapter-track i.current { background: var(--green); }
+#chapter-time { color: var(--muted); font-size: 13px; }
 h1 {
   font-size: clamp(36px, 4.25vw, 60px); line-height: 1.05; font-weight: 590; letter-spacing: -.06em;
   text-wrap: balance; margin: 14px 0 12px; max-width: 100%;
@@ -79,6 +81,29 @@ h1 {
 h1:focus { outline: none; }
 #chapter-lede { color: var(--muted); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; letter-spacing: -.017em; margin: 0; max-width: 78ch; }
 #chapter-content { min-width: 0; }
+.checkpoint {
+  margin-top: 20px; padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line); border-radius: 12px; background: #fdfdfa;
+}
+.checkpoint h2 { margin: 0 0 10px; font-size: 21px; letter-spacing: -.03em; }
+.checkpoint fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
+.checkpoint legend { padding: 0; margin-bottom: 12px; font-weight: 580; }
+.checkpoint-options { display: grid; gap: 7px; max-width: 40rem; }
+.checkpoint-options label {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 7px; background: white;
+}
+.checkpoint-options label:has(input:checked) { border-color: var(--green); background: #edf3e9; }
+.checkpoint-options input { accent-color: var(--green); flex: none; margin: 0; }
+.checkpoint button {
+  margin-top: 12px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--green);
+  border-radius: 7px; color: var(--green); background: #edf3e9; font-weight: 620;
+}
+.checkpoint button:hover { background: #e1eddf; }
+#checkpoint-feedback { margin: 10px 0 0; line-height: 1.5; max-width: 62ch; }
+#checkpoint-feedback:empty { margin: 0; }
+#checkpoint-feedback[data-result="correct"] { color: var(--green); }
+#checkpoint-feedback[data-result="retry"] { color: #7c421c; }
 .pager {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 20px 0 25px;
@@ -123,7 +148,8 @@ h1:focus { outline: none; }
   .chapter-header { padding: 26px 0 19px; }
   h1 { font-size: clamp(34px, 8.5vw, 44px); line-height: 1.04; margin: 11px 0 9px; }
   #chapter-lede { font-size: 15px; line-height: 1.48; }
-  .pager { padding: 15px 0 19px; }
+  .pager { padding: 15px 0 19px; flex-wrap: wrap; }
+  #course-status { flex-basis: 100%; order: 1; }
 }
 @media (max-width: 360px) {
   .course, .topbar { width: calc(100% - 24px); }

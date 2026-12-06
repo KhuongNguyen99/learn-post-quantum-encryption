@@ -2,15 +2,15 @@
 
 [Open the course on GitHub Pages](https://khuongnguyen99.github.io/learn-post-quantum-encryption/)
 
-Follow five chapters in order. **Next chapter** advances the lesson, **Back** revisits the previous chapter, and **Contents** opens any chapter directly.
+Work through five sessions of about three to four minutes each. Try the activity, then answer one question under **Quick check**. If you miss it, use the feedback and try again. **Next session** moves on whenever you’re ready, and **Contents** lets you return to any session.
 
-1. **Sharing a secret** introduces public keys, capsules and shared secrets.
-2. **The quantum risk** covers vulnerable key exchanges, long-lived data and the history of ML-KEM.
-3. **Lattices and noise** lets you adjust a small example and see how the public values change.
-4. **Hide and recover a bit** follows the same values through encryption and decoding.
-5. **Send a private message** runs a fresh ML-KEM-768 exchange and AES-256-GCM encryption in one action.
+1. **Sharing a secret.** Step through Alice and Bob’s key exchange.
+2. **The quantum risk.** Pick the information that still needs protection years from now.
+3. **Lattices and noise.** Change the error and watch the public point move.
+4. **Hide and recover a bit.** Predict how far the decoding dial moves between 0 and 1.
+5. **Send a private message.** Compare the encrypted bytes with the message Bob opens.
 
-The small lattice and one-bit arithmetic illustrate the construction. The final exchange uses the actual algorithm and simulates both peers on the learner’s device. The course remembers the current chapter locally and supports direct chapter links. Message text and keys stay in memory.
+The small lattice and one-bit arithmetic illustrate the construction. The final session runs ML-KEM-768 and AES-256-GCM, with both peers simulated on your device. The course remembers your current session and which checks you’ve passed. Existing chapter links and saved positions still work. Message text and keys stay in memory.
 
 ## Run locally
 

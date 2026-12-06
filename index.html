@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f9f5">
-  <meta name="description" content="Learn post-quantum encryption in five short chapters. Explore lattice diagrams, follow a worked example, and send a message with ML-KEM.">
+  <meta name="description" content="Learn post-quantum encryption in five short interactive sessions. Try a lattice model, send a message with ML-KEM, and check what you learned.">
   <title>Post-quantum encryption · Cipherlab</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/dm-sans-latin.woff" as="font" type="font/woff" crossorigin>
@@ -27,16 +27,25 @@
   <main class="course" id="course">
     <article aria-labelledby="chapter-title">
       <header class="chapter-header">
-        <div class="chapter-position"><span id="chapter-count">Chapter 1 of 5</span><span id="chapter-track" aria-hidden="true"></span></div>
+        <div class="chapter-position"><span id="chapter-count">Session 1 of 5</span><span id="chapter-track" aria-hidden="true"></span><span id="chapter-time"></span></div>
         <h1 id="chapter-title" tabindex="-1">How do two strangers share a secret?</h1>
         <p id="chapter-lede">Alice wants to send Bob a private message. Anyone between them can copy every packet.</p>
       </header>
       <div id="chapter-content"></div>
+      <form class="checkpoint" id="checkpoint" aria-labelledby="checkpoint-heading" hidden>
+        <h2 id="checkpoint-heading">Quick check</h2>
+        <fieldset>
+          <legend id="checkpoint-question"></legend>
+          <div class="checkpoint-options" id="checkpoint-options"></div>
+        </fieldset>
+        <button type="submit">Check answer</button>
+        <p id="checkpoint-feedback" role="status"></p>
+      </form>
     </article>
-    <nav class="pager" aria-label="Chapter navigation">
+    <nav class="pager" aria-label="Session navigation">
       <a id="previous-chapter" class="back" href="#chapter-1" hidden><span aria-hidden="true">←</span> Back</a>
       <span id="course-status" role="status"></span>
-      <a id="next-chapter" class="next" href="#chapter-2">Next chapter <span aria-hidden="true">→</span></a>
+      <a id="next-chapter" class="next" href="#chapter-2">Next session <span aria-hidden="true">→</span></a>
     </nav>
     <noscript>Enable JavaScript to read the chapters and use the interactive diagrams.</noscript>
     <footer class="course-footer">
